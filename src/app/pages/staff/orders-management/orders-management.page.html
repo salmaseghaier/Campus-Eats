@@ -1,0 +1,93 @@
+<!-- src/app/pages/staff/orders-management/orders-management.page.html -->
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/staff/dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Gestion des Commandes</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  
+  <!-- Boutons de contrôle -->
+  <div class="controls">
+    <!-- Filtre par statut -->
+    <ion-item>
+      <ion-label>Filtrer par statut</ion-label>
+      <ion-select [(ngModel)]="filterStatus">
+        <ion-select-option value="all">Toutes</ion-select-option>
+        <ion-select-option value="pending">En attente</ion-select-option>
+        <ion-select-option value="preparing">En préparation</ion-select-option>
+        <ion-select-option value="ready">Prêtes</ion-select-option>
+        <ion-select-option value="delivered">Livrées</ion-select-option>
+        <ion-select-option value="cancelled">Annulées</ion-select-option>
+      </ion-select>
+    </ion-item>
+
+    <!-- Bouton rafraîchir -->
+    <ion-button expand="block" (click)="refreshOrders()" fill="outline">
+      <ion-icon slot="start" name="refresh"></ion-icon>
+      Rafraîchir
+    </ion-button>
+  </div>
+
+  <!-- Liste des commandes -->
+  <div *ngFor="let order of filteredOrders" class="ion-margin-top">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>
+          Commande #{{ order.id?.substring(0, 8) }}
+          <ion-badge [color]="getStatusColor(order.status)" class="status-badge">
+            {{ getStatusText(order.status) }}
+          </ion-badge>
+        </ion-card-title>
+      </ion-card-header>
+
+      <ion-card-content>
+        <!-- Informations client -->
+        <div class="order-info">
+          <p><strong>Client:</strong> {{ order.userEmail }}</p>
+          <p><strong>Date:</strong> {{ order.createdAt | date:'short' }}</p>
+        </div>
+
+        <!-- Liste des items -->
+        <ion-list>
+          <ion-item *ngFor="let item of order.items" lines="none">
+            <ion-label>
+              <p>{{ item.name }} x{{ item.quantity }}</p>
+            </ion-label>
+            <ion-label slot="end">
+              <p>{{ (item.price * item.quantity).toFixed(2) }} DT</p>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+
+        <!-- Prix total -->
+        <div class="total-line">
+          <strong>Total:</strong>
+          <strong class="total-price">{{ order.totalPrice.toFixed(2) }} DT</strong>
+        </div>
+
+        <!-- Changer le statut -->
+        <ion-item class="status-select">
+          <ion-label>Changer le statut</ion-label>
+          <ion-select 
+            [value]="order.status"
+            (ionChange)="changeOrderStatus(order, $event)">
+            <ion-select-option value="pending">En attente</ion-select-option>
+            <ion-select-option value="preparing">En préparation</ion-select-option>
+            <ion-select-option value="ready">Prête</ion-select-option>
+            <ion-select-option value="delivered">Livrée</ion-select-option>
+            <ion-select-option value="cancelled">Annulée</ion-select-option>
+          </ion-select>
+        </ion-item>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Message si aucune commande -->
+  <div *ngIf="filteredOrders.length === 0" class="empty-state">
+    <p>Aucune commande trouvée</p>
+  </div>
+</ion-content>

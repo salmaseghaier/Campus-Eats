@@ -1,0 +1,61 @@
+<!-- src/app/pages/student/orders/orders.page.html -->
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/student/menu"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Mes Commandes</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <!-- Bouton de rafraîchissement -->
+  <ion-button expand="block" (click)="refreshOrders()" fill="outline">
+    <ion-icon slot="start" name="refresh"></ion-icon>
+    Rafraîchir
+  </ion-button>
+
+  <!-- Liste des commandes -->
+  <div *ngFor="let order of orders" class="ion-margin-top">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>
+          Commande #{{ order.id?.substring(0, 8) }}
+          <ion-badge [color]="getStatusColor(order.status)" class="status-badge">
+            {{ getStatusText(order.status) }}
+          </ion-badge>
+        </ion-card-title>
+      </ion-card-header>
+
+      <ion-card-content>
+        <!-- Date de la commande -->
+        <p class="order-date">
+          <strong>Date:</strong> {{ order.createdAt | date:'short' }}
+        </p>
+
+        <!-- Liste des items -->
+        <ion-list>
+          <ion-item *ngFor="let item of order.items" lines="none">
+            <ion-label>
+              <p>{{ item.name }} x{{ item.quantity }}</p>
+            </ion-label>
+            <ion-label slot="end">
+              <p>{{ (item.price * item.quantity).toFixed(2) }} DT</p>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+
+        <!-- Prix total -->
+        <div class="total-line">
+          <strong>Total:</strong>
+          <strong class="total-price">{{ order.totalPrice.toFixed(2) }} DT</strong>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Message si aucune commande -->
+  <div *ngIf="orders.length === 0" class="empty-state">
+    <p>Vous n'avez pas encore passé de commande</p>
+  </div>
+</ion-content>

@@ -1,0 +1,135 @@
+<!-- src/app/pages/staff/manage-menu/manage-menu.page.html -->
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/staff/dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Gérer le Menu</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  
+  <!-- Formulaire d'ajout/édition -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        {{ isEditing ? 'Modifier un Item' : 'Ajouter un Item' }}
+      </ion-card-title>
+    </ion-card-header>
+    
+    <ion-card-content>
+      <!-- Nom -->
+      <ion-item>
+        <ion-label position="floating">Nom du plat</ion-label>
+        <ion-input 
+          [(ngModel)]="newItem.name"
+          placeholder="Ex: Pizza Margherita">
+        </ion-input>
+      </ion-item>
+
+      <!-- Description -->
+      <ion-item>
+        <ion-label position="floating">Description</ion-label>
+        <ion-textarea 
+          [(ngModel)]="newItem.description"
+          rows="3"
+          placeholder="Décrivez le plat...">
+        </ion-textarea>
+      </ion-item>
+
+      <!-- Prix -->
+      <ion-item>
+        <ion-label position="floating">Prix (DT)</ion-label>
+        <ion-input 
+          type="number"
+          [(ngModel)]="newItem.price"
+          placeholder="0.00">
+        </ion-input>
+      </ion-item>
+
+      <!-- Catégorie -->
+      <ion-item>
+        <ion-label>Catégorie</ion-label>
+        <ion-select [(ngModel)]="newItem.category">
+          <ion-select-option value="Entrée">Entrée</ion-select-option>
+          <ion-select-option value="Plat Principal">Plat Principal</ion-select-option>
+          <ion-select-option value="Dessert">Dessert</ion-select-option>
+          <ion-select-option value="Boisson">Boisson</ion-select-option>
+          <ion-select-option value="Snack">Snack</ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <!-- Disponible -->
+      <ion-item>
+        <ion-label>Disponible</ion-label>
+        <ion-toggle [(ngModel)]="newItem.available"></ion-toggle>
+      </ion-item>
+
+      <!-- Boutons -->
+      <div class="form-buttons">
+        <ion-button 
+          expand="block" 
+          (click)="isEditing ? updateItem() : addItem()">
+          <ion-icon slot="start" [name]="isEditing ? 'create' : 'add'"></ion-icon>
+          {{ isEditing ? 'Mettre à jour' : 'Ajouter' }}
+        </ion-button>
+        
+        <ion-button 
+          expand="block" 
+          fill="outline"
+          (click)="resetForm()"
+          *ngIf="isEditing">
+          Annuler
+        </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Bouton rafraîchir -->
+  <ion-button expand="block" (click)="refreshMenu()" fill="outline">
+    <ion-icon slot="start" name="refresh"></ion-icon>
+    Rafraîchir
+  </ion-button>
+
+  <!-- Liste des items existants -->
+  <h3 class="section-title">Items du Menu</h3>
+  
+  <ion-list>
+    <ion-item *ngFor="let item of menuItems">
+      <ion-label>
+        <h2>{{ item.name }}</h2>
+        <p>{{ item.category }} - {{ item.price }} DT</p>
+        <p class="description">{{ item.description }}</p>
+      </ion-label>
+      
+      <div slot="end" class="item-actions">
+        <!-- Toggle disponibilité -->
+        <ion-toggle 
+          [checked]="item.available"
+          (ionChange)="toggleAvailability(item)">
+        </ion-toggle>
+        
+        <!-- Bouton éditer -->
+        <ion-button 
+          size="small" 
+          (click)="editItem(item)">
+          <ion-icon slot="icon-only" name="create"></ion-icon>
+        </ion-button>
+        
+        <!-- Bouton supprimer -->
+        <ion-button 
+          size="small" 
+          color="danger"
+          (click)="deleteItem(item.id!)">
+          <ion-icon slot="icon-only" name="trash"></ion-icon>
+        </ion-button>
+      </div>
+    </ion-item>
+  </ion-list>
+
+  <!-- Message si vide -->
+  <div *ngIf="menuItems.length === 0" class="empty-state">
+    <p>Aucun item dans le menu</p>
+  </div>
+</ion-content>

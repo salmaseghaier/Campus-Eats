@@ -1,0 +1,81 @@
+<!-- src/app/pages/staff/dashboard/dashboard.page.html -->
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>Tableau de Bord - Staff</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="logout()">
+        <ion-icon slot="icon-only" name="log-out"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <h2>Bienvenue sur le tableau de bord</h2>
+
+  <!-- Statistiques en cartes -->
+  <ion-grid>
+    <ion-row>
+      <!-- Total commandes -->
+      <ion-col size="12" size-md="6">
+        <ion-card class="stat-card">
+          <ion-card-header>
+            <ion-card-title>Total Commandes</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <div class="stat-number">{{ totalOrders }}</div>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+
+      <!-- Commandes en attente -->
+      <ion-col size="12" size-md="6">
+        <ion-card class="stat-card pending">
+          <ion-card-header>
+            <ion-card-title>En Attente</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <div class="stat-number">{{ pendingOrders }}</div>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+
+      <!-- Items du menu -->
+      <ion-col size="12" size-md="6">
+        <ion-card class="stat-card">
+          <ion-card-header>
+            <ion-card-title>Items Menu</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <div class="stat-number">{{ menuItemsCount }}</div>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+
+      <!-- Revenu du jour -->
+      <ion-col size="12" size-md="6">
+        <ion-card class="stat-card revenue">
+          <ion-card-header>
+            <ion-card-title>Revenu Aujourd'hui</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <div class="stat-number">{{ todayRevenue.toFixed(2) }} DT</div>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+
+  <!-- Boutons de navigation -->
+  <div class="action-buttons">
+    <ion-button expand="block" size="large" (click)="goToManageMenu()">
+      <ion-icon slot="start" name="fast-food"></ion-icon>
+      Gérer le Menu
+    </ion-button>
+
+    <ion-button expand="block" size="large" (click)="goToOrdersManagement()" color="secondary">
+      <ion-icon slot="start" name="receipt"></ion-icon>
+      Gérer les Commandes
+    </ion-button>
+  </div>
+</ion-content>

@@ -1,0 +1,43 @@
+// src/app/pages/staff/manage-menu/manage-menu.page.scss
+
+// Titre de section
+.section-title {
+  margin: 20px 0 10px 0;
+  color: var(--ion-color-primary);
+  font-weight: bold;
+}
+
+// Boutons du formulaire
+.form-buttons {
+  margin-top: 20px;
+  
+  ion-button {
+    margin-bottom: 10px;
+  }
+}
+
+// Description dans la liste
+.description {
+  color: var(--ion-color-medium);
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+// Actions sur les items
+.item-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+// État vide
+.empty-state {
+  text-align: center;
+  padding: 40px;
+  color: var(--ion-color-medium);
+}
+
+// Items de la liste
+ion-item {
+  margin-bottom: 10px;
+}

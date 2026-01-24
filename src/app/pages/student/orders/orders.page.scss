@@ -1,0 +1,46 @@
+// src/app/pages/student/orders/orders.page.scss
+
+// Badge de statut
+.status-badge {
+  margin-left: 10px;
+  font-size: 12px;
+}
+
+// Date de commande
+.order-date {
+  margin-bottom: 15px;
+  color: var(--ion-color-medium);
+}
+
+// Ligne du total
+.total-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px solid var(--ion-color-light);
+  font-size: 18px;
+  
+  .total-price {
+    color: var(--ion-color-primary);
+  }
+}
+
+// État vide
+.empty-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 300px;
+  
+  p {
+    font-size: 16px;
+    color: var(--ion-color-medium);
+  }
+}
+
+// Cartes de commande
+ion-card {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}

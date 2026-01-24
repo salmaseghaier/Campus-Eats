@@ -1,0 +1,69 @@
+<!-- src/app/pages/student/cart/cart.page.html -->
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/student/menu"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Mon Panier</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <!-- Liste des items du panier -->
+  <ion-list *ngIf="cartItems.length > 0">
+    <ion-item *ngFor="let item of cartItems">
+      <ion-label>
+        <h2>{{ item.name }}</h2>
+        <p>{{ item.price }} DT x {{ item.quantity }}</p>
+      </ion-label>
+      
+      <!-- Contrôles de quantité -->
+      <div slot="end" class="quantity-controls">
+        <ion-button size="small" (click)="decreaseQuantity(item)">
+          <ion-icon slot="icon-only" name="remove"></ion-icon>
+        </ion-button>
+        
+        <span class="quantity">{{ item.quantity }}</span>
+        
+        <ion-button size="small" (click)="increaseQuantity(item)">
+          <ion-icon slot="icon-only" name="add"></ion-icon>
+        </ion-button>
+        
+        <!-- Bouton supprimer -->
+        <ion-button size="small" color="danger" (click)="removeItem(item)">
+          <ion-icon slot="icon-only" name="trash"></ion-icon>
+        </ion-button>
+      </div>
+    </ion-item>
+  </ion-list>
+
+  <!-- Message si panier vide -->
+  <div *ngIf="cartItems.length === 0" class="empty-cart">
+    <ion-text color="medium">
+      <h2>Votre panier est vide</h2>
+      <p>Ajoutez des plats depuis le menu</p>
+    </ion-text>
+    <ion-button (click)="goBack()">
+      Retour au menu
+    </ion-button>
+  </div>
+
+  <!-- Carte récapitulatif -->
+  <ion-card *ngIf="cartItems.length > 0" class="total-card">
+    <ion-card-content>
+      <div class="total-line">
+        <strong>Total:</strong>
+        <strong class="total-price">{{ totalPrice.toFixed(2) }} DT</strong>
+      </div>
+      
+      <!-- Bouton commander -->
+      <ion-button 
+        expand="block" 
+        size="large"
+        (click)="placeOrder()"
+        class="ion-margin-top">
+        Commander
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

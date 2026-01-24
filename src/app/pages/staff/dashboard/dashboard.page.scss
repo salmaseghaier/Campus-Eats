@@ -1,0 +1,44 @@
+// src/app/pages/staff/dashboard/dashboard.page.scss
+
+h2 {
+  text-align: center;
+  margin: 20px 0;
+  color: var(--ion-color-primary);
+}
+
+// Cartes de statistiques
+.stat-card {
+  text-align: center;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  
+  ion-card-title {
+    font-size: 16px;
+    color: var(--ion-color-medium);
+  }
+  
+  .stat-number {
+    font-size: 48px;
+    font-weight: bold;
+    color: var(--ion-color-primary);
+    margin: 10px 0;
+  }
+  
+  // Variante pour commandes en attente
+  &.pending .stat-number {
+    color: var(--ion-color-warning);
+  }
+  
+  // Variante pour revenu
+  &.revenue .stat-number {
+    color: var(--ion-color-success);
+  }
+}
+
+// Boutons d'action
+.action-buttons {
+  margin-top: 30px;
+  
+  ion-button {
+    margin-bottom: 15px;
+  }
+}

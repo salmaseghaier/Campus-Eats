@@ -1,0 +1,73 @@
+<!-- src/app/pages/student/menu/menu.page.html -->
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>Menu Campus Eats</ion-title>
+    <ion-buttons slot="end">
+      <!-- Bouton pour voir les commandes -->
+      <ion-button (click)="goToOrders()">
+        Mes Commandes
+      </ion-button>
+      <!-- Bouton de déconnexion -->
+      <ion-button (click)="logout()">
+        <ion-icon slot="icon-only" name="log-out"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <!-- Bouton de rafraîchissement -->
+  <ion-button expand="block" (click)="refreshMenu()" fill="outline">
+    <ion-icon slot="start" name="refresh"></ion-icon>
+    Rafraîchir le menu
+  </ion-button>
+
+  <!-- Affichage du menu en grille -->
+  <ion-grid>
+    <ion-row>
+      <ion-col size="12" size-md="6" size-lg="4" *ngFor="let item of menuItems">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>{{ item.name }}</ion-card-title>
+            <ion-card-subtitle>{{ item.category }}</ion-card-subtitle>
+          </ion-card-header>
+
+          <ion-card-content>
+            <p>{{ item.description }}</p>
+            
+            <!-- Prix et badge de disponibilité -->
+            <div class="item-footer">
+              <strong class="price">{{ item.price }} DT</strong>
+              <ion-badge color="success" *ngIf="item.available">Disponible</ion-badge>
+            </div>
+
+            <!-- Bouton ajouter au panier -->
+            <ion-button 
+              expand="block" 
+              (click)="addToCart(item)"
+              [disabled]="!item.available"
+              class="ion-margin-top">
+              Ajouter au panier
+            </ion-button>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+
+  <!-- Message si le menu est vide -->
+  <div *ngIf="menuItems.length === 0" class="empty-state">
+    <p>Aucun plat disponible pour le moment</p>
+  </div>
+
+  <!-- Bouton flottant pour le panier -->
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button (click)="goToCart()">
+      <ion-icon name="cart"></ion-icon>
+      <!-- Badge avec le nombre d'items -->
+      <ion-badge color="danger" *ngIf="cartItemCount > 0" class="cart-badge">
+        {{ cartItemCount }}
+      </ion-badge>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

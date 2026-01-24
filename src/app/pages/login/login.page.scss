@@ -1,0 +1,36 @@
+// src/app/pages/login/login.page.scss
+
+// Centrer le conteneur de connexion
+.login-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100%;
+}
+
+// Styliser la carte
+ion-card {
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+// Styliser le titre
+ion-card-title {
+  font-size: 24px;
+  font-weight: bold;
+  text-align: center;
+  color: var(--ion-color-primary);
+}
+
+// Espacement des champs
+ion-item {
+  margin-bottom: 15px;
+}
+
+// Message d'erreur
+.error-message {
+  text-align: center;
+  margin-top: 10px;
+  font-size: 14px;
+}
