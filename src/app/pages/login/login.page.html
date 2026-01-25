@@ -1,60 +1,74 @@
-<!-- src/app/pages/login/login.page.html -->
-<ion-header [translucent]="true">
-  <ion-toolbar color="primary">
-    <ion-title>Campus Eats - Connexion</ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content [fullscreen]="true" class="auth-content">
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="logo-container">
+          <ion-icon name="restaurant" class="logo-icon"></ion-icon>
+        </div>
+        <h1 class="app-title">Campus Eats</h1>
+        <p class="auth-subtitle">Connectez-vous à votre compte</p>
+      </div>
 
-<ion-content [fullscreen]="true" class="ion-padding">
-  <div class="login-container">
-    <!-- Carte de connexion -->
-    <ion-card>
-      <ion-card-header>
-        <ion-card-title>Bienvenue!</ion-card-title>
-      </ion-card-header>
+      <form class="auth-form">
+        <div class="input-group">
+          <label class="input-label">Adresse email</label>
+          <div class="input-wrapper">
+            <ion-icon name="mail" class="input-icon"></ion-icon>
+            <ion-input 
+              type="email" 
+              [(ngModel)]="form.email"
+              name="email"
+              placeholder="exemple@email.com"
+              class="custom-input"
+              [clearInput]="true">
+            </ion-input>
+          </div>
+        </div>
 
-      <ion-card-content>
-        <!-- Champ Email -->
-        <ion-item>
-          <ion-label position="floating">Email</ion-label>
-          <ion-input 
-            type="email" 
-            [(ngModel)]="email"
-            placeholder="votre@email.com">
-          </ion-input>
-        </ion-item>
+        <div class="input-group">
+          <label class="input-label">Mot de passe</label>
+          <div class="input-wrapper">
+            <ion-icon name="lock-closed" class="input-icon"></ion-icon>
+            <ion-input 
+              type="password" 
+              [(ngModel)]="form.password"
+              name="password"
+              placeholder="Entrez votre mot de passe"
+              class="custom-input"
+              [clearInput]="true">
+            </ion-input>
+          </div>
+        </div>
 
-        <!-- Champ Mot de passe -->
-        <ion-item>
-          <ion-label position="floating">Mot de passe</ion-label>
-          <ion-input 
-            type="password" 
-            [(ngModel)]="password"
-            placeholder="••••••••">
-          </ion-input>
-        </ion-item>
-
-        <!-- Message d'erreur -->
-        <ion-text color="danger" *ngIf="errorMessage">
-          <p class="error-message">{{ errorMessage }}</p>
-        </ion-text>
-
-        <!-- Bouton de connexion -->
         <ion-button 
           expand="block" 
           (click)="login()"
-          class="ion-margin-top">
+          class="auth-button"
+          size="large"
+          shape="round">
+          <ion-icon slot="start" name="log-in"></ion-icon>
           Se connecter
         </ion-button>
 
-        <!-- Lien vers l'inscription -->
+        <div class="divider">
+          <span class="divider-text">ou</span>
+        </div>
+
         <ion-button 
           expand="block" 
-          fill="clear"
-          (click)="goToRegister()">
-          Pas de compte? S'inscrire
+          fill="outline"
+          (click)="goToRegister()"
+          class="secondary-button"
+          size="large"
+          shape="round">
+          <ion-icon slot="start" name="person-add"></ion-icon>
+          Créer un compte
         </ion-button>
-      </ion-card-content>
-    </ion-card>
+      </form>
+    </div>
+
+    <div class="auth-footer">
+      <p>© 2026 Campus Eats - GLSI A</p>
+    </div>
   </div>
 </ion-content>

@@ -1,6 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { IonApp, IonRouterOutlet } from '@ionic/angular/standalone';
-import { NotificationService } from './services/notification.service';
 
 @Component({
   selector: 'app-root',
@@ -8,11 +7,7 @@ import { NotificationService } from './services/notification.service';
   standalone: true,
   imports: [IonApp, IonRouterOutlet],
 })
-export class AppComponent implements OnInit {
-  constructor(private notificationService: NotificationService) {}
-
-  ngOnInit() {
-    // Initialiser les notifications au démarrage de l'app
-    this.notificationService.initPushNotifications();
-  }
+export class AppComponent {
+  // Push notifications are disabled for now
+  // They can be enabled later by adding google-services.json
 }

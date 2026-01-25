@@ -1,9 +1,17 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'io.ionic.starter',
-  appName: 'campus-eats',
-  webDir: 'www'
+  appId: 'com.campuseats.app',
+  appName: 'Campus Eats',
+  webDir: 'www',
+  server: {
+    androidScheme: 'https',
+    cleartext: true,
+    allowNavigation: ['*']
+  },
+  android: {
+    allowMixedContent: true
+  }
 };
 
 export default config;

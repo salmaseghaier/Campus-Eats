@@ -1,4 +1,3 @@
-<!-- src/app/pages/staff/dashboard/dashboard.page.html -->
 <ion-header [translucent]="true">
   <ion-toolbar color="primary">
     <ion-title>Tableau de Bord - Staff</ion-title>
@@ -9,73 +8,65 @@
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
-
 <ion-content [fullscreen]="true" class="ion-padding">
-  <h2>Bienvenue sur le tableau de bord</h2>
+  <div class="welcome-section">
+    <h2 class="welcome-title">Tableau de Bord</h2>
+    <p class="welcome-subtitle">Vue d'ensemble de votre activité</p>
+  </div>
 
-  <!-- Statistiques en cartes -->
-  <ion-grid>
-    <ion-row>
-      <!-- Total commandes -->
-      <ion-col size="12" size-md="6">
-        <ion-card class="stat-card">
-          <ion-card-header>
-            <ion-card-title>Total Commandes</ion-card-title>
-          </ion-card-header>
-          <ion-card-content>
-            <div class="stat-number">{{ totalOrders }}</div>
-          </ion-card-content>
-        </ion-card>
-      </ion-col>
+  <div class="stats-grid">
+    <ion-card class="stat-card stat-total">
+      <div class="stat-icon-wrapper">
+        <ion-icon name="receipt-outline" class="stat-icon"></ion-icon>
+      </div>
+      <div class="stat-content">
+        <h3 class="stat-label">Total Commandes</h3>
+        <div class="stat-number">{{ totalOrders }}</div>
+      </div>
+    </ion-card>
 
-      <!-- Commandes en attente -->
-      <ion-col size="12" size-md="6">
-        <ion-card class="stat-card pending">
-          <ion-card-header>
-            <ion-card-title>En Attente</ion-card-title>
-          </ion-card-header>
-          <ion-card-content>
-            <div class="stat-number">{{ pendingOrders }}</div>
-          </ion-card-content>
-        </ion-card>
-      </ion-col>
+    <ion-card class="stat-card stat-pending">
+      <div class="stat-icon-wrapper">
+        <ion-icon name="time-outline" class="stat-icon"></ion-icon>
+      </div>
+      <div class="stat-content">
+        <h3 class="stat-label">En Attente</h3>
+        <div class="stat-number">{{ pendingOrders }}</div>
+      </div>
+    </ion-card>
 
-      <!-- Items du menu -->
-      <ion-col size="12" size-md="6">
-        <ion-card class="stat-card">
-          <ion-card-header>
-            <ion-card-title>Items Menu</ion-card-title>
-          </ion-card-header>
-          <ion-card-content>
-            <div class="stat-number">{{ menuItemsCount }}</div>
-          </ion-card-content>
-        </ion-card>
-      </ion-col>
+    <ion-card class="stat-card stat-menu">
+      <div class="stat-icon-wrapper">
+        <ion-icon name="restaurant-outline" class="stat-icon"></ion-icon>
+      </div>
+      <div class="stat-content">
+        <h3 class="stat-label">Items Menu</h3>
+        <div class="stat-number">{{ menuItemsCount }}</div>
+      </div>
+    </ion-card>
 
-      <!-- Revenu du jour -->
-      <ion-col size="12" size-md="6">
-        <ion-card class="stat-card revenue">
-          <ion-card-header>
-            <ion-card-title>Revenu Aujourd'hui</ion-card-title>
-          </ion-card-header>
-          <ion-card-content>
-            <div class="stat-number">{{ todayRevenue.toFixed(2) }} DT</div>
-          </ion-card-content>
-        </ion-card>
-      </ion-col>
-    </ion-row>
-  </ion-grid>
+    <ion-card class="stat-card stat-revenue">
+      <div class="stat-icon-wrapper">
+        <ion-icon name="cash-outline" class="stat-icon"></ion-icon>
+      </div>
+      <div class="stat-content">
+        <h3 class="stat-label">Revenu Aujourd'hui</h3>
+        <div class="stat-number">{{ todayRevenue.toFixed(2) }} DT</div>
+      </div>
+    </ion-card>
+  </div>
 
-  <!-- Boutons de navigation -->
-  <div class="action-buttons">
-    <ion-button expand="block" size="large" (click)="goToManageMenu()">
-      <ion-icon slot="start" name="fast-food"></ion-icon>
-      Gérer le Menu
-    </ion-button>
-
-    <ion-button expand="block" size="large" (click)="goToOrdersManagement()" color="secondary">
-      <ion-icon slot="start" name="receipt"></ion-icon>
-      Gérer les Commandes
-    </ion-button>
+  <div class="action-section">
+    <h3 class="action-title">Actions Rapides</h3>
+    <div class="action-buttons">
+      <ion-button expand="block" size="large" (click)="goToManageMenu()" class="action-btn menu-btn">
+        <ion-icon slot="start" name="restaurant"></ion-icon>
+        Gérer le Menu
+      </ion-button>
+      <ion-button expand="block" size="large" (click)="goToOrdersManagement()" class="action-btn orders-btn">
+        <ion-icon slot="start" name="receipt"></ion-icon>
+        Gérer les Commandes
+      </ion-button>
+    </div>
   </div>
 </ion-content>

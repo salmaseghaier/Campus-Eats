@@ -1,91 +1,138 @@
-// src/app/pages/register/register.page.ts
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { IonContent, IonHeader, IonTitle, IonToolbar, IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonItem, IonLabel, IonInput, IonButton, IonText, IonSelect, IonSelectOption, IonBackButton, IonButtons } from '@ionic/angular/standalone';
-import { Router } from '@angular/router';
-import { AuthService } from '../../services/auth.service';
+import { Component, inject } from '@angular/core'
+import { CommonModule } from '@angular/common'
+import { FormsModule } from '@angular/forms'
+import {
+  IonButton,
+  IonContent,
+  IonIcon,
+  IonInput,
+  ToastController,
+} from '@ionic/angular/standalone'
+import { Router } from '@angular/router'
+import { addIcons } from 'ionicons'
+import {
+  checkmarkCircle,
+  lockClosed,
+  logIn,
+  mail,
+  person,
+  personAdd,
+  restaurant,
+  school,
+} from 'ionicons/icons'
+import { AuthService } from '../../services/auth.service'
+import { RegisterForm } from '../../types/forms.types'
+import {
+  validateRequired,
+  validateEmail,
+  validatePassword,
+  validatePasswordMatch,
+  mapFirebaseAuthError,
+  presentToast,
+  delay,
+} from '../../utils'
+
+const DEFAULT_FORM: RegisterForm = {
+  name: '',
+  email: '',
+  password: '',
+  confirmPassword: '',
+  role: 'student',
+}
 
 @Component({
   selector: 'app-register',
   templateUrl: './register.page.html',
   styleUrls: ['./register.page.scss'],
   standalone: true,
-  imports: [IonContent, IonHeader, IonTitle, IonToolbar, CommonModule, FormsModule, IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonItem, IonLabel, IonInput, IonButton, IonText, IonSelect, IonSelectOption, IonBackButton, IonButtons]
+  imports: [IonContent, CommonModule, FormsModule, IonInput, IonButton, IonIcon],
 })
 export class RegisterPage {
-  // Variables pour le formulaire d'inscription
-  name: string = '';
-  email: string = '';
-  password: string = '';
-  confirmPassword: string = '';
-  role: string = 'student'; // Par défaut: étudiant
-  errorMessage: string = '';
-  successMessage: string = '';
+  private readonly authService = inject(AuthService)
+  private readonly router = inject(Router)
+  private readonly toastController = inject(ToastController)
 
-  constructor(
-    private authService: AuthService,
-    private router: Router
-  ) {}
+  form: RegisterForm = { ...DEFAULT_FORM }
+  isSubmitting = false
 
-  /**
-   * Fonction d'inscription
-   */
-  async register() {
+  constructor() {
+    addIcons({
+      restaurant,
+      person,
+      mail,
+      lockClosed,
+      personAdd,
+      logIn,
+      school,
+      checkmarkCircle,
+    })
+  }
+
+  async register(): Promise<void> {
+    if (this.isSubmitting) return
+
+    const nameValidation = validateRequired(this.form.name, 'Nom')
+    if (!nameValidation.ok) {
+      await presentToast(this.toastController, { message: nameValidation.message, color: 'warning' })
+      return
+    }
+
+    const emailValidation = validateRequired(this.form.email, 'Email')
+    if (!emailValidation.ok) {
+      await presentToast(this.toastController, { message: emailValidation.message, color: 'warning' })
+      return
+    }
+
+    if (!validateEmail(this.form.email)) {
+      await presentToast(this.toastController, { message: 'Email invalide', color: 'warning' })
+      return
+    }
+
+    const passwordValidation = validatePassword(this.form.password)
+    if (!passwordValidation.ok) {
+      await presentToast(this.toastController, { message: passwordValidation.message, color: 'warning' })
+      return
+    }
+
+    const passwordMatchValidation = validatePasswordMatch(
+      this.form.password,
+      this.form.confirmPassword
+    )
+    if (!passwordMatchValidation.ok) {
+      await presentToast(this.toastController, {
+        message: passwordMatchValidation.message,
+        color: 'warning',
+      })
+      return
+    }
+
+    this.isSubmitting = true
     try {
-      // Réinitialiser les messages
-      this.errorMessage = '';
-      this.successMessage = '';
+      await this.authService.register(
+        this.form.email.trim(),
+        this.form.password,
+        this.form.role,
+        this.form.name.trim()
+      )
 
-      // Validation des champs
-      if (!this.name || !this.email || !this.password || !this.confirmPassword) {
-        this.errorMessage = 'Veuillez remplir tous les champs';
-        return;
-      }
-
-      // Vérifier que les mots de passe correspondent
-      if (this.password !== this.confirmPassword) {
-        this.errorMessage = 'Les mots de passe ne correspondent pas';
-        return;
-      }
-
-      // Vérifier la longueur du mot de passe
-      if (this.password.length < 6) {
-        this.errorMessage = 'Le mot de passe doit contenir au moins 6 caractères';
-        return;
-      }
-
-      // Appeler le service d'inscription
-      await this.authService.register(this.email, this.password, this.role, this.name);
-      
-      // Afficher message de succès
-      this.successMessage = 'Inscription réussie! Redirection...';
-      
-      // Rediriger après 1 seconde
-      setTimeout(() => {
-        this.router.navigate(['/login']);
-      }, 1000);
-
-    } catch (error: any) {
-      console.error('Erreur d\'inscription:', error);
-      
-      // Gérer les erreurs
-      if (error.code === 'auth/email-already-in-use') {
-        this.errorMessage = 'Cet email est déjà utilisé';
-      } else if (error.code === 'auth/invalid-email') {
-        this.errorMessage = 'Email invalide';
-      } else if (error.code === 'auth/weak-password') {
-        this.errorMessage = 'Mot de passe trop faible';
-      } else {
-        this.errorMessage = 'Erreur lors de l\'inscription';
-      }
+      await presentToast(this.toastController, {
+        message: 'Inscription réussie! Redirection...',
+        color: 'success',
+      })
+      await delay(1200)
+      await this.router.navigate(['/login'])
+      this.form = { ...DEFAULT_FORM }
+    } catch (err: any) {
+      await presentToast(this.toastController, {
+        message: mapFirebaseAuthError(err),
+        color: 'danger',
+      })
+    } finally {
+      this.isSubmitting = false
     }
   }
 
-  /**
-   * Retour à la page de connexion
-   */
-  goToLogin() {
-    this.router.navigate(['/login']);
+  goToLogin(): void {
+    void this.router.navigate(['/login'])
   }
 }

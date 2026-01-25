@@ -1,105 +1,87 @@
-// src/app/services/menu.service.ts
-import { Injectable } from '@angular/core';
-import { Firestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, orderBy } from '@angular/fire/firestore';
-import { Observable } from 'rxjs';
+import { Injectable, inject } from '@angular/core'
+import {
+  Firestore,
+  addDoc,
+  collection,
+  collectionData,
+  deleteDoc,
+  doc,
+  orderBy,
+  query,
+  updateDoc,
+  where,
+} from '@angular/fire/firestore'
+import { firstValueFrom, Observable, map } from 'rxjs'
+import { MenuItem, MenuItemDoc } from '../types/menu.types'
+import { toDate } from '../utils'
 
-// Interface pour définir la structure d'un item du menu
-export interface MenuItem {
-  id?: string;
-  name: string;
-  description: string;
-  price: number;
-  category: string;
-  imageUrl?: string;
-  available: boolean;
-  createdAt?: Date;
-}
+export { MenuItem } from '../types/menu.types'
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class MenuService {
-  
-  constructor(private firestore: Firestore) {}
+  private readonly firestore = inject(Firestore)
 
-  /**
-   * Ajouter un nouvel item au menu
-   * @param item - L'item à ajouter
-   */
-  async addMenuItem(item: MenuItem) {
-    try {
-      const menuCollection = collection(this.firestore, 'menu');
-      const docRef = await addDoc(menuCollection, {
-        ...item,
-        createdAt: new Date()
-      });
-      return docRef.id;
-    } catch (error) {
-      console.error('Erreur lors de l\'ajout de l\'item:', error);
-      throw error;
-    }
+  async addMenuItem(item: Omit<MenuItem, 'id' | 'createdAt'>): Promise<string> {
+    const colRef = collection(this.firestore, 'menu')
+    const docRef = await addDoc(colRef, { ...item, createdAt: new Date() })
+    return docRef.id
   }
 
-  /**
-   * Récupérer tous les items du menu
-   */
+  getMenuItems$(): Observable<MenuItem[]> {
+    const colRef = collection(this.firestore, 'menu')
+    const q = query(colRef, orderBy('createdAt', 'desc'))
+    return this.mapMenuItemsStream(q)
+  }
+
+  getAvailableMenuItems$(): Observable<MenuItem[]> {
+    const colRef = collection(this.firestore, 'menu')
+    const q = query(colRef, where('available', '==', true))
+    return this.mapMenuItemsStream(q).pipe(
+      map((items) => items.sort((a, b) => {
+        const aDate = a.createdAt?.getTime() ?? 0
+        const bDate = b.createdAt?.getTime() ?? 0
+        return bDate - aDate
+      }))
+    )
+  }
+
   async getMenuItems(): Promise<MenuItem[]> {
-    try {
-      const menuCollection = collection(this.firestore, 'menu');
-      const q = query(menuCollection, orderBy('createdAt', 'desc'));
-      const snapshot = await getDocs(q);
-      
-      // Mapper les documents Firestore en objets MenuItem
-      return snapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      } as MenuItem));
-    } catch (error) {
-      console.error('Erreur lors de la récupération du menu:', error);
-      return [];
-    }
+    const items = await firstValueFrom(this.getMenuItems$())
+    return items.sort((a, b) => {
+      const aDate = a.createdAt?.getTime() ?? 0
+      const bDate = b.createdAt?.getTime() ?? 0
+      return bDate - aDate
+    })
   }
 
-  /**
-   * Récupérer uniquement les items disponibles
-   */
   async getAvailableMenuItems(): Promise<MenuItem[]> {
-    try {
-      const allItems = await this.getMenuItems();
-      // Filtrer pour ne garder que les items disponibles
-      return allItems.filter(item => item.available);
-    } catch (error) {
-      console.error('Erreur:', error);
-      return [];
-    }
+    return firstValueFrom(this.getAvailableMenuItems$())
   }
 
-  /**
-   * Mettre à jour un item du menu
-   * @param id - ID de l'item
-   * @param item - Nouvelles données
-   */
-  async updateMenuItem(id: string, item: Partial<MenuItem>) {
-    try {
-      const itemDoc = doc(this.firestore, `menu/${id}`);
-      await updateDoc(itemDoc, item);
-    } catch (error) {
-      console.error('Erreur lors de la mise à jour:', error);
-      throw error;
-    }
+  async updateMenuItem(id: string, patch: Partial<Omit<MenuItem, 'id'>>): Promise<void> {
+    const docRef = doc(this.firestore, `menu/${id}`)
+    await updateDoc(docRef, patch as any)
   }
 
-  /**
-   * Supprimer un item du menu
-   * @param id - ID de l'item à supprimer
-   */
-  async deleteMenuItem(id: string) {
-    try {
-      const itemDoc = doc(this.firestore, `menu/${id}`);
-      await deleteDoc(itemDoc);
-    } catch (error) {
-      console.error('Erreur lors de la suppression:', error);
-      throw error;
+  async deleteMenuItem(id: string): Promise<void> {
+    const docRef = doc(this.firestore, `menu/${id}`)
+    await deleteDoc(docRef)
+  }
+
+  private mapMenuItemsStream(q: any): Observable<MenuItem[]> {
+    return (collectionData(q, { idField: 'id' }) as unknown as Observable<(MenuItemDoc & { id?: string })[]>).pipe(
+      map((items) => items.map((x) => this.mapMenuItemDoc(x)))
+    )
+  }
+
+  private mapMenuItemDoc(data: MenuItemDoc & { id?: string }): MenuItem {
+    const createdAt = data.createdAt ? toDate(data.createdAt) : undefined
+    const { createdAt: _createdAt, ...rest } = data as any
+
+    return {
+      ...(rest as Omit<MenuItem, 'createdAt'>),
+      id: (data as any).id,
+      createdAt,
     }
   }
 }

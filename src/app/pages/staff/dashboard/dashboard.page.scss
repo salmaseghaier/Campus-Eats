@@ -1,44 +1,262 @@
-// src/app/pages/staff/dashboard/dashboard.page.scss
-
-h2 {
+.welcome-section {
   text-align: center;
-  margin: 20px 0;
-  color: var(--ion-color-primary);
+  margin-bottom: 32px;
+  padding: 0;
 }
 
-// Cartes de statistiques
+.welcome-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--ion-color-dark);
+  margin: 0 0 8px 0;
+  padding: 0;
+}
+
+.welcome-subtitle {
+  font-size: 16px;
+  color: var(--ion-color-medium);
+  margin: 0;
+  padding: 0;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
 .stat-card {
+  margin: 0;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  background: var(--ion-color-light);
+  border: 1px solid var(--ion-color-light-shade);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  
-  ion-card-title {
-    font-size: 16px;
-    color: var(--ion-color-medium);
+  position: relative;
+
+  &:active {
+    transform: scale(0.98);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   }
-  
+
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+  }
+}
+
+.stat-icon-wrapper {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    opacity: 0.1;
+  }
+}
+
+.stat-icon {
+  font-size: 32px;
+  z-index: 1;
+  position: relative;
+}
+
+.stat-total {
+  .stat-icon-wrapper {
+    background: rgba(var(--ion-color-primary-rgb), 0.15);
+    
+    &::before {
+      background: var(--ion-color-primary);
+    }
+
+    .stat-icon {
+      color: var(--ion-color-primary);
+    }
+  }
+
   .stat-number {
-    font-size: 48px;
-    font-weight: bold;
     color: var(--ion-color-primary);
-    margin: 10px 0;
   }
-  
-  // Variante pour commandes en attente
-  &.pending .stat-number {
+}
+
+.stat-pending {
+  .stat-icon-wrapper {
+    background: rgba(var(--ion-color-warning-rgb), 0.15);
+    
+    &::before {
+      background: var(--ion-color-warning);
+    }
+
+    .stat-icon {
+      color: var(--ion-color-warning);
+    }
+  }
+
+  .stat-number {
     color: var(--ion-color-warning);
   }
-  
-  // Variante pour revenu
-  &.revenue .stat-number {
+}
+
+.stat-menu {
+  .stat-icon-wrapper {
+    background: rgba(var(--ion-color-secondary-rgb), 0.15);
+    
+    &::before {
+      background: var(--ion-color-secondary);
+    }
+
+    .stat-icon {
+      color: var(--ion-color-secondary);
+    }
+  }
+
+  .stat-number {
+    color: var(--ion-color-secondary);
+  }
+}
+
+.stat-revenue {
+  .stat-icon-wrapper {
+    background: rgba(var(--ion-color-success-rgb), 0.15);
+    
+    &::before {
+      background: var(--ion-color-success);
+    }
+
+    .stat-icon {
+      color: var(--ion-color-success);
+    }
+  }
+
+  .stat-number {
     color: var(--ion-color-success);
   }
 }
 
-// Boutons d'action
+.stat-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.stat-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ion-color-medium);
+  margin: 0 0 12px 0;
+  padding: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.stat-number {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0;
+  padding: 0;
+}
+
+.action-section {
+  margin-top: 32px;
+}
+
+.action-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ion-color-dark);
+  margin: 0 0 16px 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  &::before {
+    content: '';
+    width: 4px;
+    height: 24px;
+    background: var(--ion-color-primary);
+    border-radius: 2px;
+  }
+}
+
 .action-buttons {
-  margin-top: 30px;
-  
-  ion-button {
-    margin-bottom: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.action-btn {
+  --border-radius: 12px;
+  font-weight: 600;
+  height: 56px;
+  margin: 0;
+  padding: 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+
+  ion-icon {
+    font-size: 24px;
+    margin: 0;
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+    }
+  }
+}
+
+.menu-btn {
+  --background: linear-gradient(135deg, var(--ion-color-primary), var(--ion-color-primary-shade));
+  --background-activated: var(--ion-color-primary-shade);
+}
+
+.orders-btn {
+  --background: linear-gradient(135deg, var(--ion-color-secondary), var(--ion-color-secondary-shade));
+  --background-activated: var(--ion-color-secondary-shade);
+}
+
+@media (min-width: 768px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  .action-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+}
+
+@media (min-width: 992px) {
+  .stats-grid {
+    grid-template-columns: repeat(4, 1fr);
   }
 }

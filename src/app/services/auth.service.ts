@@ -1,110 +1,118 @@
-// src/app/services/auth.service.ts
-import { Injectable } from '@angular/core';
-import { Auth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, user } from '@angular/fire/auth';
-import { Firestore, doc, setDoc, getDoc } from '@angular/fire/firestore';
-import { Router } from '@angular/router';
-import { Observable } from 'rxjs';
+import { Injectable, inject } from '@angular/core'
+import {
+  Auth,
+  User,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  user,
+} from '@angular/fire/auth'
+import { Firestore, doc, docData, setDoc } from '@angular/fire/firestore'
+import { Router } from '@angular/router'
+import { Observable, firstValueFrom, map } from 'rxjs'
+import {
+  AppRole,
+  AppUserProfile,
+  AppUserProfileDoc,
+} from '../types/auth.types'
+import { toDate } from '../utils'
 
-@Injectable({
-  providedIn: 'root'
-})
+export { AppRole, AppUserProfile } from '../types/auth.types'
+
+@Injectable({ providedIn: 'root' })
 export class AuthService {
-  // Observable pour suivre l'état de connexion de l'utilisateur
-  user$ = user(this.auth);
-  
-  constructor(
-    private auth: Auth,
-    private firestore: Firestore,
-    private router: Router
-  ) {}
+  private readonly auth = inject(Auth)
+  private readonly firestore = inject(Firestore)
+  private readonly router = inject(Router)
 
-  /**
-   * Inscription d'un nouvel utilisateur
-   * @param email - Email de l'utilisateur
-   * @param password - Mot de passe
-   * @param role - Rôle (student ou staff)
-   * @param name - Nom de l'utilisateur
-   */
-  async register(email: string, password: string, role: string, name: string) {
-    try {
-      // Créer l'utilisateur dans Firebase Auth
-      const credential = await createUserWithEmailAndPassword(this.auth, email, password);
-      
-      // Sauvegarder les informations supplémentaires dans Firestore
-      const userDocRef = doc(this.firestore, `users/${credential.user.uid}`);
-      await setDoc(userDocRef, {
-        email: email,
-        role: role, // 'student' ou 'staff'
-        name: name,
-        createdAt: new Date()
-      });
-      
-      return credential;
-    } catch (error) {
-      throw error;
+  readonly user$: Observable<User | null> = user(this.auth)
+
+  async register(
+    email: string,
+    password: string,
+    role: AppRole,
+    name: string
+  ): Promise<User> {
+    const credential = await createUserWithEmailAndPassword(
+      this.auth,
+      email,
+      password
+    )
+
+    const profile: AppUserProfile = {
+      email,
+      role,
+      name,
+      createdAt: new Date(),
     }
+
+    const userDocRef = doc(this.firestore, `users/${credential.user.uid}`)
+    await setDoc(userDocRef, profile)
+
+    return credential.user
   }
 
-  /**
-   * Connexion d'un utilisateur existant
-   * @param email - Email
-   * @param password - Mot de passe
-   */
-  async login(email: string, password: string) {
-    try {
-      const credential = await signInWithEmailAndPassword(this.auth, email, password);
-      
-      // Récupérer le rôle de l'utilisateur depuis Firestore
-      const userDoc = await this.getUserRole(credential.user.uid);
-      
-      // Rediriger selon le rôle
-      if (userDoc?.['role'] === 'staff') {
-        this.router.navigate(['/staff/dashboard']);
-      } else {
-        this.router.navigate(['/student/menu']);
-      }
-      
-      return credential;
-    } catch (error) {
-      throw error;
-    }
+  async login(email: string, password: string): Promise<User> {
+    const credential = await signInWithEmailAndPassword(
+      this.auth,
+      email,
+      password
+    )
+
+    const role = await this.getRole(credential.user.uid)
+    await this.redirectAfterLogin(role)
+
+    return credential.user
   }
 
-  /**
-   * Récupérer le rôle de l'utilisateur depuis Firestore
-   * @param uid - ID de l'utilisateur
-   */
-  async getUserRole(uid: string) {
-    try {
-      const userDocRef = doc(this.firestore, `users/${uid}`);
-      const userSnapshot = await getDoc(userDocRef);
-      
-      if (userSnapshot.exists()) {
-        return userSnapshot.data();
-      }
-      return null;
-    } catch (error) {
-      console.error('Erreur lors de la récupération du rôle:', error);
-      return null;
-    }
+  async logout(): Promise<void> {
+    await signOut(this.auth)
+    await this.router.navigate(['/login'])
   }
 
-  /**
-   * Déconnexion de l'utilisateur
-   */
-  async logout() {
-    try {
-      await signOut(this.auth);
-      this.router.navigate(['/login']);
-    } catch (error) {
-      throw error;
-    }
+  getCurrentUser(): User | null {
+    return this.auth.currentUser
   }
 
-  /**
-   * Obtenir l'utilisateur actuellement connecté
-   */
-  getCurrentUser() {
-    return this.auth.currentUser;
+  getProfile$(uid: string): Observable<AppUserProfile | null> {
+    const ref = doc(this.firestore, `users/${uid}`)
+    return docData(ref).pipe(
+      map((data) => {
+        if (!data) return null
+        return this.mapProfileDoc(data as AppUserProfileDoc)
+      })
+    )
+  }
+
+  async getProfile(uid: string): Promise<AppUserProfile | null> {
+    return firstValueFrom(this.getProfile$(uid))
+  }
+
+  getRole$(uid: string): Observable<AppRole> {
+    return this.getProfile$(uid).pipe(
+      map((profile) => profile?.role ?? 'student')
+    )
+  }
+
+  async getRole(uid: string): Promise<AppRole> {
+    return firstValueFrom(this.getRole$(uid))
+  }
+
+  async requireUser(): Promise<User> {
+    const u = this.auth.currentUser ?? (await firstValueFrom(this.user$))
+    if (!u) throw new Error('Utilisateur non connecté')
+    return u
+  }
+
+  private async redirectAfterLogin(role: AppRole): Promise<void> {
+    const target = role === 'staff' ? '/staff/dashboard' : '/student/menu'
+    await this.router.navigate([target])
+  }
+
+  private mapProfileDoc(docData: AppUserProfileDoc): AppUserProfile {
+    return {
+      ...docData,
+      createdAt: toDate(docData.createdAt),
+    }
   }
 }
