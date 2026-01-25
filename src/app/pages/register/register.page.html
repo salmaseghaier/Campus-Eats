@@ -1,96 +1,140 @@
-<!-- src/app/pages/register/register.page.html -->
-<ion-header [translucent]="true">
-  <ion-toolbar color="primary">
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/login"></ion-back-button>
-    </ion-buttons>
-    <ion-title>Inscription</ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content [fullscreen]="true" class="auth-content">
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="logo-container">
+          <ion-icon name="restaurant" class="logo-icon"></ion-icon>
+        </div>
+        <h1 class="app-title">Campus Eats</h1>
+        <p class="auth-subtitle">Créez votre compte gratuitement</p>
+      </div>
 
-<ion-content [fullscreen]="true" class="ion-padding">
-  <div class="register-container">
-    <ion-card>
-      <ion-card-header>
-        <ion-card-title>Créer un compte</ion-card-title>
-      </ion-card-header>
+      <form class="auth-form">
+        <div class="input-group">
+          <label class="input-label">Nom complet</label>
+          <div class="input-wrapper">
+            <ion-icon name="person" class="input-icon"></ion-icon>
+            <ion-input 
+              type="text" 
+              [(ngModel)]="form.name"
+              name="name"
+              placeholder="Jean Dupont"
+              class="custom-input"
+              [clearInput]="true">
+            </ion-input>
+          </div>
+        </div>
 
-      <ion-card-content>
-        <!-- Champ Nom -->
-        <ion-item>
-          <ion-label position="floating">Nom complet</ion-label>
-          <ion-input 
-            type="text" 
-            [(ngModel)]="name"
-            placeholder="Jean Dupont">
-          </ion-input>
-        </ion-item>
+        <div class="input-group">
+          <label class="input-label">Adresse email</label>
+          <div class="input-wrapper">
+            <ion-icon name="mail" class="input-icon"></ion-icon>
+            <ion-input 
+              type="email" 
+              [(ngModel)]="form.email"
+              name="email"
+              placeholder="exemple@email.com"
+              class="custom-input"
+              [clearInput]="true">
+            </ion-input>
+          </div>
+        </div>
 
-        <!-- Champ Email -->
-        <ion-item>
-          <ion-label position="floating">Email</ion-label>
-          <ion-input 
-            type="email" 
-            [(ngModel)]="email"
-            placeholder="votre@email.com">
-          </ion-input>
-        </ion-item>
+        <div class="input-group">
+          <label class="input-label">Type de compte</label>
+          <div class="role-selector">
+            <div 
+              class="role-option"
+              [class.selected]="form.role === 'student'"
+              (click)="form.role = 'student'">
+              <ion-icon name="school" class="role-icon"></ion-icon>
+              <div class="role-content">
+                <span class="role-title">Étudiant</span>
+                <span class="role-desc">Commander des repas</span>
+              </div>
+              <ion-icon 
+                name="checkmark-circle" 
+                class="check-icon"
+                [class.visible]="form.role === 'student'">
+              </ion-icon>
+            </div>
+            <div 
+              class="role-option"
+              [class.selected]="form.role === 'staff'"
+              (click)="form.role = 'staff'">
+              <ion-icon name="restaurant" class="role-icon"></ion-icon>
+              <div class="role-content">
+                <span class="role-title">Personnel</span>
+                <span class="role-desc">Gérer la cafétéria</span>
+              </div>
+              <ion-icon 
+                name="checkmark-circle" 
+                class="check-icon"
+                [class.visible]="form.role === 'staff'">
+              </ion-icon>
+            </div>
+          </div>
+        </div>
 
-        <!-- Sélection du rôle -->
-        <ion-item>
-          <ion-label>Je suis</ion-label>
-          <ion-select [(ngModel)]="role" placeholder="Sélectionner">
-            <ion-select-option value="student">Étudiant</ion-select-option>
-            <ion-select-option value="staff">Personnel (Cafétéria)</ion-select-option>
-          </ion-select>
-        </ion-item>
+        <div class="input-group">
+          <label class="input-label">Mot de passe</label>
+          <div class="input-wrapper">
+            <ion-icon name="lock-closed" class="input-icon"></ion-icon>
+            <ion-input 
+              type="password" 
+              [(ngModel)]="form.password"
+              name="password"
+              placeholder="Min. 6 caractères"
+              class="custom-input"
+              [clearInput]="true">
+            </ion-input>
+          </div>
+        </div>
 
-        <!-- Champ Mot de passe -->
-        <ion-item>
-          <ion-label position="floating">Mot de passe</ion-label>
-          <ion-input 
-            type="password" 
-            [(ngModel)]="password"
-            placeholder="••••••••">
-          </ion-input>
-        </ion-item>
+        <div class="input-group">
+          <label class="input-label">Confirmer le mot de passe</label>
+          <div class="input-wrapper">
+            <ion-icon name="lock-closed" class="input-icon"></ion-icon>
+            <ion-input 
+              type="password" 
+              [(ngModel)]="form.confirmPassword"
+              name="confirmPassword"
+              placeholder="Même mot de passe"
+              class="custom-input"
+              [clearInput]="true">
+            </ion-input>
+          </div>
+        </div>
 
-        <!-- Confirmation mot de passe -->
-        <ion-item>
-          <ion-label position="floating">Confirmer mot de passe</ion-label>
-          <ion-input 
-            type="password" 
-            [(ngModel)]="confirmPassword"
-            placeholder="••••••••">
-          </ion-input>
-        </ion-item>
-
-        <!-- Message d'erreur -->
-        <ion-text color="danger" *ngIf="errorMessage">
-          <p class="message">{{ errorMessage }}</p>
-        </ion-text>
-
-        <!-- Message de succès -->
-        <ion-text color="success" *ngIf="successMessage">
-          <p class="message">{{ successMessage }}</p>
-        </ion-text>
-
-        <!-- Bouton d'inscription -->
         <ion-button 
           expand="block" 
           (click)="register()"
-          class="ion-margin-top">
-          S'inscrire
+          class="auth-button"
+          size="large"
+          shape="round">
+          <ion-icon slot="start" name="person-add"></ion-icon>
+          Créer mon compte
         </ion-button>
 
-        <!-- Lien retour connexion -->
+        <div class="divider">
+          <span class="divider-text">ou</span>
+        </div>
+
         <ion-button 
           expand="block" 
-          fill="clear"
-          (click)="goToLogin()">
-          Déjà un compte? Se connecter
+          fill="outline"
+          (click)="goToLogin()"
+          class="secondary-button"
+          size="large"
+          shape="round">
+          <ion-icon slot="start" name="log-in"></ion-icon>
+          J'ai déjà un compte
         </ion-button>
-      </ion-card-content>
-    </ion-card>
+      </form>
+    </div>
+
+    <div class="auth-footer">
+      <p>© 2026 Campus Eats - GLSI A</p>
+    </div>
   </div>
 </ion-content>

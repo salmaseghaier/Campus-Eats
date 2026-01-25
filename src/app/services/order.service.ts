@@ -1,204 +1,140 @@
-// src/app/services/order.service.ts
-import { Injectable } from '@angular/core';
-import { Firestore, collection, addDoc, getDocs, doc, updateDoc, query, where, orderBy } from '@angular/fire/firestore';
-import { Auth } from '@angular/fire/auth';
+import { Injectable, inject } from '@angular/core'
+import {
+  Firestore,
+  addDoc,
+  collection,
+  collectionData,
+  doc,
+  orderBy,
+  query,
+  updateDoc,
+  where,
+} from '@angular/fire/firestore'
+import { Auth } from '@angular/fire/auth'
+import { firstValueFrom } from 'rxjs'
+import {
+  OrderStatus,
+  MenuItemInput,
+  OrderItem,
+  Order,
+  OrderDoc,
+} from '../types/order.types'
+import { toDate } from '../utils'
 
-// Interface pour un item dans la commande
-export interface OrderItem {
-  menuItemId: string;
-  name: string;
-  price: number;
-  quantity: number;
-}
+export { OrderStatus, MenuItemInput, OrderItem, Order } from '../types/order.types'
 
-// Interface pour une commande complète
-export interface Order {
-  id?: string;
-  userId: string;
-  userEmail: string;
-  items: OrderItem[];
-  totalPrice: number;
-  status: 'pending' | 'preparing' | 'ready' | 'delivered' | 'cancelled';
-  createdAt: Date;
-  updatedAt?: Date;
-}
-
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class OrderService {
-  // Panier temporaire stocké en mémoire
-  private cart: OrderItem[] = [];
+  private readonly firestore = inject(Firestore)
+  private readonly auth = inject(Auth)
+  private cart: OrderItem[] = []
 
-  constructor(
-    private firestore: Firestore,
-    private auth: Auth
-  ) {}
-
-  /**
-   * Ajouter un item au panier
-   * @param item - Item du menu à ajouter
-   */
-  addToCart(item: any) {
-    // Vérifier si l'item existe déjà dans le panier
-    const existingItem = this.cart.find(cartItem => cartItem.menuItemId === item.id);
-    
-    if (existingItem) {
-      // Si l'item existe, augmenter la quantité
-      existingItem.quantity++;
-    } else {
-      // Sinon, ajouter un nouvel item
-      this.cart.push({
-        menuItemId: item.id!,
-        name: item.name,
-        price: item.price,
-        quantity: 1
-      });
+  addToCart(item: MenuItemInput): void {
+    const existing = this.cart.find((x) => x.menuItemId === item.id)
+    if (existing) {
+      this.cart = this.cart.map((x) =>
+        x.menuItemId === item.id ? { ...x, quantity: x.quantity + 1 } : x
+      )
+      return
     }
+
+    this.cart = [
+      ...this.cart,
+      { menuItemId: item.id, name: item.name, price: item.price, quantity: 1 },
+    ]
   }
 
-  /**
-   * Retirer un item du panier
-   * @param menuItemId - ID de l'item à retirer
-   */
-  removeFromCart(menuItemId: string) {
-    this.cart = this.cart.filter(item => item.menuItemId !== menuItemId);
+  removeFromCart(menuItemId: string): void {
+    this.cart = this.cart.filter((x) => x.menuItemId !== menuItemId)
   }
 
-  /**
-   * Mettre à jour la quantité d'un item
-   * @param menuItemId - ID de l'item
-   * @param quantity - Nouvelle quantité
-   */
-  updateQuantity(menuItemId: string, quantity: number) {
-    const item = this.cart.find(cartItem => cartItem.menuItemId === menuItemId);
-    if (item) {
-      if (quantity <= 0) {
-        // Si quantité = 0, retirer l'item
-        this.removeFromCart(menuItemId);
-      } else {
-        item.quantity = quantity;
-      }
+  updateQuantity(menuItemId: string, quantity: number): void {
+    const q = Math.floor(quantity)
+
+    if (q <= 0) {
+      this.removeFromCart(menuItemId)
+      return
     }
+
+    this.cart = this.cart.map((x) =>
+      x.menuItemId === menuItemId ? { ...x, quantity: q } : x
+    )
   }
 
-  /**
-   * Obtenir le contenu du panier
-   */
-  getCart(): OrderItem[] {
-    return this.cart;
+  getCart(): ReadonlyArray<OrderItem> {
+    return this.cart
   }
 
-  /**
-   * Calculer le prix total du panier
-   */
   getCartTotal(): number {
-    return this.cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+    return this.cart.reduce((sum, x) => sum + x.price * x.quantity, 0)
   }
 
-  /**
-   * Vider le panier
-   */
-  clearCart() {
-    this.cart = [];
+  clearCart(): void {
+    this.cart = []
   }
 
-  /**
-   * Passer une commande
-   */
-  async placeOrder() {
-    try {
-      const currentUser = this.auth.currentUser;
-      if (!currentUser) {
-        throw new Error('Utilisateur non connecté');
-      }
+  async placeOrder(): Promise<string> {
+    const currentUser = this.auth.currentUser
+    if (!currentUser) throw new Error('Utilisateur non connecté')
+    if (this.cart.length === 0) throw new Error('Le panier est vide')
 
-      if (this.cart.length === 0) {
-        throw new Error('Le panier est vide');
-      }
-
-      // Créer l'objet commande
-      const order: Order = {
-        userId: currentUser.uid,
-        userEmail: currentUser.email || '',
-        items: [...this.cart],
-        totalPrice: this.getCartTotal(),
-        status: 'pending',
-        createdAt: new Date()
-      };
-
-      // Sauvegarder dans Firestore
-      const ordersCollection = collection(this.firestore, 'orders');
-      const docRef = await addDoc(ordersCollection, order);
-
-      // Vider le panier après commande réussie
-      this.clearCart();
-
-      return docRef.id;
-    } catch (error) {
-      console.error('Erreur lors de la commande:', error);
-      throw error;
+    const order: Omit<Order, 'id' | 'updatedAt'> = {
+      userId: currentUser.uid,
+      userEmail: currentUser.email ?? '',
+      items: [...this.cart],
+      totalPrice: this.getCartTotal(),
+      status: 'pending',
+      createdAt: new Date(),
     }
+
+    const ordersCollection = collection(this.firestore, 'orders')
+    const docRef = await addDoc(ordersCollection, order)
+    this.clearCart()
+    return docRef.id
   }
 
-  /**
-   * Récupérer les commandes d'un utilisateur spécifique
-   * @param userId - ID de l'utilisateur
-   */
   async getUserOrders(userId: string): Promise<Order[]> {
-    try {
-      const ordersCollection = collection(this.firestore, 'orders');
-      const q = query(
-        ordersCollection, 
-        where('userId', '==', userId),
-        orderBy('createdAt', 'desc')
-      );
-      
-      const snapshot = await getDocs(q);
-      return snapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      } as Order));
-    } catch (error) {
-      console.error('Erreur lors de la récupération des commandes:', error);
-      return [];
-    }
+    const ordersCollection = collection(this.firestore, 'orders')
+    const q = query(ordersCollection, where('userId', '==', userId))
+
+    const orders$ = collectionData(q, { idField: 'id' })
+    const raw = (await firstValueFrom(orders$)) as Array<
+      OrderDoc & { id: string }
+    >
+
+    return raw
+      .map((d) => this.mapOrderDoc(d))
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
   }
 
-  /**
-   * Récupérer toutes les commandes (pour le staff)
-   */
   async getAllOrders(): Promise<Order[]> {
-    try {
-      const ordersCollection = collection(this.firestore, 'orders');
-      const q = query(ordersCollection, orderBy('createdAt', 'desc'));
-      
-      const snapshot = await getDocs(q);
-      return snapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      } as Order));
-    } catch (error) {
-      console.error('Erreur:', error);
-      return [];
-    }
+    const ordersCollection = collection(this.firestore, 'orders')
+    const q = query(ordersCollection, orderBy('createdAt', 'desc'))
+
+    const orders$ = collectionData(q, { idField: 'id' })
+    const raw = (await firstValueFrom(orders$)) as Array<
+      OrderDoc & { id: string }
+    >
+
+    return raw.map((d) => this.mapOrderDoc(d))
   }
 
-  /**
-   * Mettre à jour le statut d'une commande
-   * @param orderId - ID de la commande
-   * @param status - Nouveau statut
-   */
-  async updateOrderStatus(orderId: string, status: Order['status']) {
-    try {
-      const orderDoc = doc(this.firestore, `orders/${orderId}`);
-      await updateDoc(orderDoc, {
-        status: status,
-        updatedAt: new Date()
-      });
-    } catch (error) {
-      console.error('Erreur lors de la mise à jour du statut:', error);
-      throw error;
+  async updateOrderStatus(orderId: string, status: OrderStatus): Promise<void> {
+    const orderDoc = doc(this.firestore, `orders/${orderId}`)
+    await updateDoc(orderDoc, { status, updatedAt: new Date() })
+  }
+
+  private mapOrderDoc(data: OrderDoc & { id?: string }): Order {
+    const createdAt = toDate(data.createdAt)
+    const updatedAt = data.updatedAt ? toDate(data.updatedAt) : undefined
+
+    const { createdAt: _createdAt, updatedAt: _updatedAt, ...rest } = data as any
+
+    return {
+      ...(rest as Omit<Order, 'createdAt' | 'updatedAt'>),
+      id: (data as any).id,
+      createdAt,
+      updatedAt,
     }
   }
 }

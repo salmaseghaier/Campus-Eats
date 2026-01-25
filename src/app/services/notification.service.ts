@@ -1,67 +1,111 @@
-// src/app/services/notification.service.ts
-import { Injectable } from '@angular/core';
-import { PushNotifications } from '@capacitor/push-notifications';
+import { Injectable, NgZone } from '@angular/core'
+import { Capacitor } from '@capacitor/core'
+import { PushNotifications, Token } from '@capacitor/push-notifications'
+import { BehaviorSubject, Observable } from 'rxjs'
+import { PushInitState, PushEvent } from '../types/notification.types'
 
-@Injectable({
-  providedIn: 'root'
-})
+export { PushInitState, PushEvent } from '../types/notification.types'
+
+@Injectable({ providedIn: 'root' })
 export class NotificationService {
+  private initialized = false
 
-  constructor() {}
+  private readonly state$ = new BehaviorSubject<PushInitState>({ status: 'idle' })
+  private readonly events$ = new BehaviorSubject<PushEvent | null>(null)
 
-  /**
-   * Initialiser les notifications push
-   * Cette fonction demande la permission et configure les listeners
-   */
-  async initPushNotifications() {
+  constructor(private readonly zone: NgZone) {}
+
+  getState(): Observable<PushInitState> {
+    return this.state$.asObservable()
+  }
+
+  getEvents(): Observable<PushEvent> {
+    return new Observable<PushEvent>((subscriber) => {
+      const sub = this.events$.subscribe((evt) => {
+        if (evt) subscriber.next(evt)
+      })
+      return () => sub.unsubscribe()
+    })
+  }
+
+  async initPushNotifications(): Promise<PushInitState> {
+    if (this.initialized) return this.state$.value
+    this.initialized = true
+
+    if (Capacitor.getPlatform() === 'web') {
+      const s: PushInitState = { status: 'unsupported', reason: 'web' }
+      this.state$.next(s)
+      return s
+    }
+
     try {
-      // Demander la permission pour les notifications
-      const permStatus = await PushNotifications.requestPermissions();
-      
-      if (permStatus.receive === 'granted') {
-        // Enregistrer l'appareil pour recevoir les notifications
-        await PushNotifications.register();
-        
-        console.log('Notifications activées');
-      } else {
-        console.log('Permission refusée pour les notifications');
+      // Check if push notifications are available
+      if (!PushNotifications) {
+        const s: PushInitState = { status: 'unsupported', reason: 'web' }
+        this.state$.next(s)
+        return s
       }
 
-      // Listener: quand le token de notification est reçu
-      PushNotifications.addListener('registration', (token) => {
-        console.log('Token de notification:', token.value);
-        // Dans une vraie app, vous enverriez ce token à votre backend
-      });
+      const permStatus = await PushNotifications.requestPermissions()
+      if (permStatus.receive !== 'granted') {
+        const s: PushInitState = { status: 'permission_denied' }
+        this.state$.next(s)
+        return s
+      }
 
-      // Listener: erreur d'enregistrement
-      PushNotifications.addListener('registrationError', (error) => {
-        console.error('Erreur d\'enregistrement:', error);
-      });
+      this.registerListeners()
+      await PushNotifications.register()
 
-      // Listener: notification reçue quand l'app est ouverte
-      PushNotifications.addListener('pushNotificationReceived', (notification) => {
-        console.log('Notification reçue:', notification);
-        alert(`Nouvelle notification: ${notification.title}`);
-      });
-
-      // Listener: notification cliquée
-      PushNotifications.addListener('pushNotificationActionPerformed', (action) => {
-        console.log('Notification cliquée:', action);
-      });
-
+      const s: PushInitState = { status: 'registered' }
+      this.state$.next(s)
+      return s
     } catch (error) {
-      console.error('Erreur lors de l\'initialisation des notifications:', error);
+      // Silently handle push notification errors - don't crash the app
+      console.warn('Push notifications initialization failed:', error)
+      const s: PushInitState = { status: 'error', error }
+      this.state$.next(s)
+      return s
     }
   }
 
-  /**
-   * Envoyer une notification locale (simulation)
-   * @param title - Titre de la notification
-   * @param body - Corps de la notification
-   */
-  async sendLocalNotification(title: string, body: string) {
-    // Note: Pour les notifications locales, utilisez @capacitor/local-notifications
-    // Ici, c'est juste pour la démo
-    console.log(`Notification envoyée: ${title} - ${body}`);
+  async register(): Promise<void> {
+    if (Capacitor.getPlatform() === 'web') return
+    await PushNotifications.register()
+  }
+
+  async unregister(): Promise<void> {
+    if (Capacitor.getPlatform() === 'web') return
+    await PushNotifications.removeAllListeners()
+    this.initialized = false
+    this.state$.next({ status: 'idle' })
+  }
+
+  async sendLocalNotification(title: string, body: string): Promise<void> {
+    void title
+    void body
+  }
+
+  private registerListeners(): void {
+    PushNotifications.addListener('registration', (token: Token) => {
+      const t = token.value
+      this.zone.run(() => {
+        const current = this.state$.value
+        if (current.status === 'registered') this.state$.next({ status: 'registered', token: t })
+        else this.state$.next({ status: 'registered', token: t })
+        this.events$.next({ type: 'token', token: t })
+      })
+    })
+
+    PushNotifications.addListener('registrationError', (error) => {
+      this.zone.run(() => this.events$.next({ type: 'registrationError', error }))
+    })
+
+    PushNotifications.addListener('pushNotificationReceived', (notification) => {
+      this.zone.run(() => this.events$.next({ type: 'received', notification }))
+    })
+
+    PushNotifications.addListener('pushNotificationActionPerformed', (action) => {
+      this.zone.run(() => this.events$.next({ type: 'actionPerformed', action }))
+    })
   }
 }

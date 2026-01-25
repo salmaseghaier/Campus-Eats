@@ -68,3 +68,20 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Generated environment files (contain Firebase config)
+src/environments/environment.ts
+src/environments/environment.prod.ts
+
+# Android Keystore files (sensitive - contains passwords)
+android/keystore.properties
+android/app/*.jks
+android/app/*.keystore
+*.jks
+*.keystore
+

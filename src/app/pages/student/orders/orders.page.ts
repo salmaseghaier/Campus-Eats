@@ -1,102 +1,116 @@
-// src/app/pages/student/orders/orders.page.ts
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { IonContent, IonHeader, IonTitle, IonToolbar, IonButtons, IonBackButton, IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonList, IonItem, IonLabel, IonBadge, IonButton, IonIcon } from '@ionic/angular/standalone';
-import { OrderService, Order } from '../../../services/order.service';
-import { AuthService } from '../../../services/auth.service';
-import { addIcons } from 'ionicons';
-import { refresh } from 'ionicons/icons';
+import { Component, OnInit, inject } from '@angular/core'
+import { CommonModule } from '@angular/common'
+import { FormsModule } from '@angular/forms'
+import {
+  IonBackButton,
+  IonButton,
+  IonButtons,
+  IonCard,
+  IonContent,
+  IonHeader,
+  IonIcon,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular/standalone'
+import { addIcons } from 'ionicons'
+import {
+  checkmarkCircleOutline,
+  checkmarkDoneOutline,
+  closeCircleOutline,
+  ellipseOutline,
+  receiptOutline,
+  refresh,
+  restaurantOutline,
+  timeOutline,
+} from 'ionicons/icons'
+import { AuthService } from '../../../services/auth.service'
+import { Order, OrderStatus, OrderService } from '../../../services/order.service'
+import { StatusUi } from '../../../types/forms.types'
+
+const STATUS_UI: Record<OrderStatus, StatusUi> = {
+  pending: { color: 'warning', text: 'En attente', icon: 'time-outline' },
+  preparing: { color: 'primary', text: 'En préparation', icon: 'restaurant-outline' },
+  ready: { color: 'success', text: 'Prête', icon: 'checkmark-circle-outline' },
+  delivered: { color: 'medium', text: 'Livrée', icon: 'checkmark-done-outline' },
+  cancelled: { color: 'danger', text: 'Annulée', icon: 'close-circle-outline' },
+}
 
 @Component({
   selector: 'app-orders',
   templateUrl: './orders.page.html',
   styleUrls: ['./orders.page.scss'],
   standalone: true,
-  imports: [IonContent, IonHeader, IonTitle, IonToolbar, CommonModule, FormsModule, IonButtons, IonBackButton, IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonList, IonItem, IonLabel, IonBadge, IonButton, IonIcon]
+  imports: [
+    IonContent,
+    IonHeader,
+    IonTitle,
+    IonToolbar,
+    CommonModule,
+    FormsModule,
+    IonButtons,
+    IonBackButton,
+    IonCard,
+    IonButton,
+    IonIcon,
+  ],
 })
 export class OrdersPage implements OnInit {
-  // Liste des commandes de l'utilisateur
-  orders: Order[] = [];
+  private readonly orderService = inject(OrderService)
+  private readonly authService = inject(AuthService)
 
-  constructor(
-    private orderService: OrderService,
-    private authService: AuthService
-  ) {
-    // Enregistrer l'icône
-    addIcons({ refresh });
+  orders: Order[] = []
+  isLoading = false
+
+  constructor() {
+    addIcons({
+      refresh,
+      receiptOutline,
+      timeOutline,
+      restaurantOutline,
+      checkmarkCircleOutline,
+      checkmarkDoneOutline,
+      closeCircleOutline,
+      ellipseOutline,
+    })
   }
 
-  /**
-   * Initialisation: charger les commandes
-   */
-  ngOnInit() {
-    this.loadOrders();
+  ngOnInit(): void {
+    void this.loadOrders()
   }
 
-  /**
-   * Charger les commandes de l'utilisateur connecté
-   */
-  async loadOrders() {
+  ionViewWillEnter(): void {
+    void this.loadOrders()
+  }
+
+  getStatusColor(status: OrderStatus): StatusUi['color'] {
+    return STATUS_UI[status].color
+  }
+
+  getStatusText(status: OrderStatus): string {
+    return STATUS_UI[status].text
+  }
+
+  getStatusIcon(status: OrderStatus): StatusUi['icon'] {
+    return STATUS_UI[status].icon
+  }
+
+  async refreshOrders(): Promise<void> {
+    await this.loadOrders()
+  }
+
+  private async loadOrders(): Promise<void> {
+    this.isLoading = true
     try {
-      const currentUser = this.authService.getCurrentUser();
-      
-      if (currentUser) {
-        // Récupérer les commandes de cet utilisateur
-        this.orders = await this.orderService.getUserOrders(currentUser.uid);
+      const currentUser = this.authService.getCurrentUser()
+      if (!currentUser) {
+        this.orders = []
+        return
       }
-    } catch (error) {
-      console.error('Erreur lors du chargement des commandes:', error);
+      this.orders = await this.orderService.getUserOrders(currentUser.uid)
+    } catch {
+      this.orders = []
+    } finally {
+      this.isLoading = false
     }
-  }
-
-  /**
-   * Obtenir la couleur du badge selon le statut
-   * @param status - Statut de la commande
-   */
-  getStatusColor(status: string): string {
-    // Retourner une couleur Ionic selon le statut
-    switch (status) {
-      case 'pending':
-        return 'warning'; // Orange
-      case 'preparing':
-        return 'primary'; // Bleu
-      case 'ready':
-        return 'success'; // Vert
-      case 'delivered':
-        return 'medium'; // Gris
-      case 'cancelled':
-        return 'danger'; // Rouge
-      default:
-        return 'medium';
-    }
-  }
-
-  /**
-   * Obtenir le texte du statut en français
-   * @param status - Statut de la commande
-   */
-  getStatusText(status: string): string {
-    switch (status) {
-      case 'pending':
-        return 'En attente';
-      case 'preparing':
-        return 'En préparation';
-      case 'ready':
-        return 'Prête';
-      case 'delivered':
-        return 'Livrée';
-      case 'cancelled':
-        return 'Annulée';
-      default:
-        return status;
-    }
-  }
-
-  /**
-   * Rafraîchir la liste des commandes
-   */
-  async refreshOrders() {
-    await this.loadOrders();
   }
 }

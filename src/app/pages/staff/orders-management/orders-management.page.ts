@@ -1,152 +1,164 @@
-// src/app/pages/staff/orders-management/orders-management.page.ts
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { IonContent, IonHeader, IonTitle, IonToolbar, IonButtons, IonBackButton, IonButton, IonIcon, IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonList, IonItem, IonLabel, IonBadge, IonSelect, IonSelectOption } from '@ionic/angular/standalone';
-import { OrderService, Order } from '../../../services/order.service';
-import { addIcons } from 'ionicons';
-import { refresh } from 'ionicons/icons';
-import { NotificationService } from '../../../services/notification.service';
+import { Component, OnInit, inject } from '@angular/core'
+import { CommonModule } from '@angular/common'
+import { FormsModule } from '@angular/forms'
+import {
+  IonBackButton,
+  IonButton,
+  IonButtons,
+  IonCard,
+  IonContent,
+  IonHeader,
+  IonIcon,
+  IonSelect,
+  IonSelectOption,
+  IonTitle,
+  IonToolbar,
+  ToastController,
+} from '@ionic/angular/standalone'
+import { addIcons } from 'ionicons'
+import {
+  checkmarkCircleOutline,
+  checkmarkDoneOutline,
+  closeCircleOutline,
+  ellipseOutline,
+  personOutline,
+  receiptOutline,
+  refresh,
+  restaurantOutline,
+  timeOutline,
+} from 'ionicons/icons'
+import { NotificationService } from '../../../services/notification.service'
+import { Order, OrderService, OrderStatus } from '../../../services/order.service'
+import { ToastColor } from '../../../types/common.types'
+import { StatusUi } from '../../../types/forms.types'
+
+const STATUS_UI: Record<OrderStatus, StatusUi> = {
+  pending: { color: 'warning', text: 'En attente', icon: 'time-outline' },
+  preparing: { color: 'primary', text: 'En préparation', icon: 'restaurant-outline' },
+  ready: { color: 'success', text: 'Prête', icon: 'checkmark-circle-outline' },
+  delivered: { color: 'medium', text: 'Livrée', icon: 'checkmark-done-outline' },
+  cancelled: { color: 'danger', text: 'Annulée', icon: 'close-circle-outline' },
+}
+
+const NOTIF_BY_STATUS: Partial<Record<OrderStatus, string>> = {
+  preparing: 'Votre commande est en préparation!',
+  ready: 'Votre commande est prête!',
+  delivered: 'Votre commande a été livrée!',
+}
 
 @Component({
   selector: 'app-orders-management',
   templateUrl: './orders-management.page.html',
   styleUrls: ['./orders-management.page.scss'],
   standalone: true,
-  imports: [IonContent, IonHeader, IonTitle, IonToolbar, CommonModule, FormsModule, IonButtons, IonBackButton, IonButton, IonIcon, IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonList, IonItem, IonLabel, IonBadge, IonSelect, IonSelectOption]
+  imports: [
+    IonContent,
+    IonHeader,
+    IonTitle,
+    IonToolbar,
+    CommonModule,
+    FormsModule,
+    IonButtons,
+    IonBackButton,
+    IonButton,
+    IonIcon,
+    IonCard,
+    IonSelect,
+    IonSelectOption,
+  ],
 })
 export class OrdersManagementPage implements OnInit {
-  // Liste de toutes les commandes
-  orders: Order[] = [];
-  
-  // Filtre par statut
-  filterStatus: string = 'all';
+  private readonly orderService = inject(OrderService)
+  private readonly notificationService = inject(NotificationService)
+  private readonly toastController = inject(ToastController)
 
-  constructor(
-    private orderService: OrderService,
-    private notificationService: NotificationService
-  ) {
-    // Enregistrer l'icône
-    addIcons({ refresh });
+  orders: Order[] = []
+  filterStatus: 'all' | OrderStatus = 'all'
+  isLoading = false
+  isUpdating = false
+
+  constructor() {
+    addIcons({
+      refresh,
+      receiptOutline,
+      timeOutline,
+      restaurantOutline,
+      checkmarkCircleOutline,
+      checkmarkDoneOutline,
+      closeCircleOutline,
+      ellipseOutline,
+      personOutline,
+    })
   }
 
-  /**
-   * Initialisation: charger les commandes
-   */
-  ngOnInit() {
-    this.loadOrders();
+  ngOnInit(): void {
+    void this.loadOrders()
   }
 
-  /**
-   * Charger toutes les commandes
-   */
-  async loadOrders() {
-    try {
-      this.orders = await this.orderService.getAllOrders();
-    } catch (error) {
-      console.error('Erreur lors du chargement des commandes:', error);
-    }
-  }
-
-  /**
-   * Obtenir les commandes filtrées
-   */
   get filteredOrders(): Order[] {
-    if (this.filterStatus === 'all') {
-      return this.orders;
-    }
-    // Filtrer selon le statut sélectionné
-    return this.orders.filter(order => order.status === this.filterStatus);
+    if (this.filterStatus === 'all') return this.orders
+    return this.orders.filter((o) => o.status === this.filterStatus)
   }
 
-  /**
-   * Changer le statut d'une commande
-   * @param order - La commande à modifier
-   * @param event - Événement contenant le nouveau statut
-   */
-  async changeOrderStatus(order: Order, event: any) {
+  async refreshOrders(): Promise<void> {
+    await this.loadOrders()
+  }
+
+  async loadOrders(): Promise<void> {
+    this.isLoading = true
     try {
-      const newStatus = event.detail.value;
-      
-      if (!order.id) return;
-      
-      // Mettre à jour le statut
-      await this.orderService.updateOrderStatus(order.id, newStatus);
-      
-      // Envoyer une notification (simulation)
-      let notificationMessage = '';
-      switch(newStatus) {
-        case 'preparing':
-          notificationMessage = 'Votre commande est en préparation!';
-          break;
-        case 'ready':
-          notificationMessage = 'Votre commande est prête!';
-          break;
-        case 'delivered':
-          notificationMessage = 'Votre commande a été livrée!';
-          break;
+      this.orders = await this.orderService.getAllOrders()
+    } catch {
+      this.orders = []
+      await this.presentToast('Erreur lors du chargement des commandes', 'danger')
+    } finally {
+      this.isLoading = false
+    }
+  }
+
+  async changeOrderStatus(order: Order, event: CustomEvent): Promise<void> {
+    const newStatus = (event as any)?.detail?.value as OrderStatus | undefined
+    if (!newStatus || !order.id) return
+    if (this.isUpdating) return
+
+    this.isUpdating = true
+    try {
+      await this.orderService.updateOrderStatus(order.id, newStatus)
+
+      const message = NOTIF_BY_STATUS[newStatus]
+      if (message) {
+        await this.notificationService.sendLocalNotification('Campus Eats', message)
       }
-      if (notificationMessage) {
-        await this.notificationService.sendLocalNotification('Campus Eats', notificationMessage);
-      }
 
-      // Recharger les commandes
-      await this.loadOrders();
-
-      alert('Statut mis à jour avec succès!');
-      
-    } catch (error) {
-      console.error('Erreur lors de la mise à jour du statut:', error);
-      alert('Erreur lors de la mise à jour');
+      await this.loadOrders()
+      await this.presentToast('Statut mis à jour avec succès!', 'success')
+    } catch {
+      await this.presentToast('Erreur lors de la mise à jour', 'danger')
+    } finally {
+      this.isUpdating = false
     }
   }
 
-  /**
-   * Obtenir la couleur du badge selon le statut
-   * @param status - Statut de la commande
-   */
-  getStatusColor(status: string): string {
-    switch (status) {
-      case 'pending':
-        return 'warning';
-      case 'preparing':
-        return 'primary';
-      case 'ready':
-        return 'success';
-      case 'delivered':
-        return 'medium';
-      case 'cancelled':
-        return 'danger';
-      default:
-        return 'medium';
-    }
+  getStatusColor(status: OrderStatus): StatusUi['color'] {
+    return STATUS_UI[status].color
   }
 
-  /**
-   * Obtenir le texte du statut en français
-   * @param status - Statut de la commande
-   */
-  getStatusText(status: string): string {
-    switch (status) {
-      case 'pending':
-        return 'En attente';
-      case 'preparing':
-        return 'En préparation';
-      case 'ready':
-        return 'Prête';
-      case 'delivered':
-        return 'Livrée';
-      case 'cancelled':
-        return 'Annulée';
-      default:
-        return status;
-    }
+  getStatusText(status: OrderStatus): string {
+    return STATUS_UI[status].text
   }
 
-  /**
-   * Rafraîchir les commandes
-   */
-  async refreshOrders() {
-    await this.loadOrders();
+  getStatusIcon(status: OrderStatus): StatusUi['icon'] {
+    return STATUS_UI[status].icon
+  }
+
+  private async presentToast(message: string, color: ToastColor = 'success'): Promise<void> {
+    const toast = await this.toastController.create({
+      message,
+      duration: 3000,
+      position: 'top',
+      color,
+      buttons: [{ text: 'OK', role: 'cancel' }],
+    })
+    await toast.present()
   }
 }

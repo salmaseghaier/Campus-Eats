@@ -1,97 +1,124 @@
-// src/app/pages/staff/dashboard/dashboard.page.ts
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { IonContent, IonHeader, IonTitle, IonToolbar, IonButtons, IonButton, IonIcon, IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonGrid, IonRow, IonCol } from '@ionic/angular/standalone';
-import { Router } from '@angular/router';
-import { AuthService } from '../../../services/auth.service';
-import { OrderService, Order } from '../../../services/order.service';
-import { MenuService } from '../../../services/menu.service';
-import { addIcons } from 'ionicons';
-import { logOut, fastFood, receipt } from 'ionicons/icons';
-import { Timestamp } from 'firebase/firestore';
+import { Component, OnInit, inject } from '@angular/core'
+import { CommonModule } from '@angular/common'
+import { FormsModule } from '@angular/forms'
+import {
+  IonButton,
+  IonButtons,
+  IonCard,
+  IonContent,
+  IonHeader,
+  IonIcon,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular/standalone'
+import { Router } from '@angular/router'
+import { addIcons } from 'ionicons'
+import {
+  cashOutline,
+  fastFood,
+  logOut,
+  receipt,
+  receiptOutline,
+  restaurant,
+  restaurantOutline,
+  timeOutline,
+} from 'ionicons/icons'
+import { AuthService } from '../../../services/auth.service'
+import { MenuService } from '../../../services/menu.service'
+import { Order, OrderService, OrderStatus } from '../../../services/order.service'
+import { DashboardStats } from '../../../types/forms.types'
+import { isToday } from '../../../utils'
 
 @Component({
   selector: 'app-dashboard',
   templateUrl: './dashboard.page.html',
   styleUrls: ['./dashboard.page.scss'],
   standalone: true,
-  imports: [IonContent, IonHeader, IonTitle, IonToolbar, CommonModule, FormsModule, IonButtons, IonButton, IonIcon, IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonGrid, IonRow, IonCol]
+  imports: [
+    IonContent,
+    IonHeader,
+    IonTitle,
+    IonToolbar,
+    CommonModule,
+    FormsModule,
+    IonButtons,
+    IonButton,
+    IonIcon,
+    IonCard,
+  ],
 })
 export class DashboardPage implements OnInit {
-  // Statistiques
-  totalOrders: number = 0;
-  pendingOrders: number = 0;
-  menuItemsCount: number = 0;
-  todayRevenue: number = 0;
+  private readonly authService = inject(AuthService)
+  private readonly orderService = inject(OrderService)
+  private readonly menuService = inject(MenuService)
+  private readonly router = inject(Router)
 
-  constructor(
-    private authService: AuthService,
-    private orderService: OrderService,
-    private menuService: MenuService,
-    private router: Router
-  ) {
-    // Enregistrer les icônes
-    addIcons({ logOut, fastFood, receipt });
+  totalOrders = 0
+  pendingOrders = 0
+  menuItemsCount = 0
+  todayRevenue = 0
+  isLoading = false
+
+  constructor() {
+    addIcons({
+      logOut,
+      fastFood,
+      receipt,
+      receiptOutline,
+      timeOutline,
+      restaurantOutline,
+      cashOutline,
+      restaurant,
+    })
   }
 
-  /**
-   * Initialisation: charger les statistiques
-   */
-  ngOnInit() {
-    this.loadStats();
+  ngOnInit(): void {
+    void this.loadStats()
   }
 
-  /**
-   * Charger les statistiques du dashboard
-   */
-  async loadStats() {
+  async loadStats(): Promise<void> {
+    this.isLoading = true
     try {
-      // Récupérer toutes les commandes
-      const orders = await this.orderService.getAllOrders();
-      this.totalOrders = orders.length;
-      
-      // Compter les commandes en attente
-      this.pendingOrders = orders.filter(o => o.status === 'pending').length;
-      
-      // Calculer le revenu du jour
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      this.todayRevenue = orders
-        .filter(o => {
-          const orderDate = o.createdAt instanceof Date ? o.createdAt : (o.createdAt as Timestamp).toDate();
-          orderDate.setHours(0, 0, 0, 0);
-          return orderDate.getTime() === today.getTime();
-        })
-        .reduce((sum, o) => sum + o.totalPrice, 0);
-      
-      // Récupérer le nombre d'items du menu
-      const menuItems = await this.menuService.getMenuItems();
-      this.menuItemsCount = menuItems.length;
-      
-    } catch (error) {
-      console.error('Erreur lors du chargement des stats:', error);
+      const [orders, menuItems] = await Promise.all([
+        this.orderService.getAllOrders(),
+        this.menuService.getMenuItems(),
+      ])
+
+      const stats = this.computeStats(orders, menuItems.length)
+      this.applyStats(stats)
+    } catch {
+      this.applyStats({ totalOrders: 0, pendingOrders: 0, menuItemsCount: 0, todayRevenue: 0 })
+    } finally {
+      this.isLoading = false
     }
   }
 
-  /**
-   * Naviguer vers la gestion du menu
-   */
-  goToManageMenu() {
-    this.router.navigate(['/staff/manage-menu']);
+  goToManageMenu(): void {
+    void this.router.navigate(['/staff/manage-menu'])
   }
 
-  /**
-   * Naviguer vers la gestion des commandes
-   */
-  goToOrdersManagement() {
-    this.router.navigate(['/staff/orders-management']);
+  goToOrdersManagement(): void {
+    void this.router.navigate(['/staff/orders-management'])
   }
 
-  /**
-   * Déconnexion
-   */
-  async logout() {
-    await this.authService.logout();
+  async logout(): Promise<void> {
+    await this.authService.logout()
+  }
+
+  private computeStats(orders: Order[], menuItemsCount: number): DashboardStats {
+    const totalOrders = orders.length
+    const pendingOrders = orders.filter((o) => o.status === ('pending' as OrderStatus)).length
+    const todayRevenue = orders
+      .filter((o) => isToday(o.createdAt))
+      .reduce((sum, o) => sum + (Number(o.totalPrice) || 0), 0)
+
+    return { totalOrders, pendingOrders, menuItemsCount, todayRevenue }
+  }
+
+  private applyStats(stats: DashboardStats): void {
+    this.totalOrders = stats.totalOrders
+    this.pendingOrders = stats.pendingOrders
+    this.menuItemsCount = stats.menuItemsCount
+    this.todayRevenue = stats.todayRevenue
   }
 }

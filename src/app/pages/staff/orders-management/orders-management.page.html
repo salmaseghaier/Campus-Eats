@@ -1,4 +1,3 @@
-<!-- src/app/pages/staff/orders-management/orders-management.page.html -->
 <ion-header [translucent]="true">
   <ion-toolbar color="primary">
     <ion-buttons slot="start">
@@ -7,15 +6,11 @@
     <ion-title>Gestion des Commandes</ion-title>
   </ion-toolbar>
 </ion-header>
-
 <ion-content [fullscreen]="true" class="ion-padding">
-  
-  <!-- Boutons de contrôle -->
-  <div class="controls">
-    <!-- Filtre par statut -->
-    <ion-item>
-      <ion-label>Filtrer par statut</ion-label>
-      <ion-select [(ngModel)]="filterStatus">
+  <div class="header-actions">
+    <div class="filter-control">
+      <label class="filter-label">Filtrer par statut</label>
+      <ion-select [(ngModel)]="filterStatus" class="status-filter">
         <ion-select-option value="all">Toutes</ion-select-option>
         <ion-select-option value="pending">En attente</ion-select-option>
         <ion-select-option value="preparing">En préparation</ion-select-option>
@@ -23,71 +18,79 @@
         <ion-select-option value="delivered">Livrées</ion-select-option>
         <ion-select-option value="cancelled">Annulées</ion-select-option>
       </ion-select>
-    </ion-item>
-
-    <!-- Bouton rafraîchir -->
-    <ion-button expand="block" (click)="refreshOrders()" fill="outline">
+    </div>
+    <ion-button expand="block" (click)="refreshOrders()" fill="outline" size="small">
       <ion-icon slot="start" name="refresh"></ion-icon>
       Rafraîchir
     </ion-button>
   </div>
 
-  <!-- Liste des commandes -->
-  <div *ngFor="let order of filteredOrders" class="ion-margin-top">
-    <ion-card>
-      <ion-card-header>
-        <ion-card-title>
-          Commande #{{ order.id?.substring(0, 8) }}
-          <ion-badge [color]="getStatusColor(order.status)" class="status-badge">
-            {{ getStatusText(order.status) }}
-          </ion-badge>
-        </ion-card-title>
-      </ion-card-header>
+  @if (filteredOrders.length === 0) {
+    <div class="empty-state">
+      <ion-icon name="receipt-outline" class="empty-icon"></ion-icon>
+      <h2>Aucune commande</h2>
+      <p>Aucune commande trouvée avec ce filtre</p>
+    </div>
+  } @else {
+    <div class="orders-list">
+      @for (order of filteredOrders; track order.id) {
+        <ion-card class="order-card">
+          <div class="card-content">
+            <div class="order-header">
+              <div class="order-info">
+                <h3 class="order-id">Commande #{{ order.id?.substring(0, 8) }}</h3>
+                <div class="order-meta">
+                  <div class="order-date">
+                    <ion-icon name="time-outline"></ion-icon>
+                    <span>{{ order.createdAt | date:'short' }}</span>
+                  </div>
+                  <div class="order-client">
+                    <ion-icon name="person-outline"></ion-icon>
+                    <span>{{ order.userEmail }}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="status-badge" [class]="'status-' + order.status">
+                <ion-icon [name]="getStatusIcon(order.status)"></ion-icon>
+                <span>{{ getStatusText(order.status) }}</span>
+              </div>
+            </div>
 
-      <ion-card-content>
-        <!-- Informations client -->
-        <div class="order-info">
-          <p><strong>Client:</strong> {{ order.userEmail }}</p>
-          <p><strong>Date:</strong> {{ order.createdAt | date:'short' }}</p>
-        </div>
+            <div class="order-items">
+              @for (item of order.items; track item.menuItemId) {
+                <div class="order-item">
+                  <div class="item-info">
+                    <span class="item-name">{{ item.name }}</span>
+                    <span class="item-quantity">x{{ item.quantity }}</span>
+                  </div>
+                  <span class="item-price">{{ (item.price * item.quantity).toFixed(2) }} DT</span>
+                </div>
+              }
+            </div>
 
-        <!-- Liste des items -->
-        <ion-list>
-          <ion-item *ngFor="let item of order.items" lines="none">
-            <ion-label>
-              <p>{{ item.name }} x{{ item.quantity }}</p>
-            </ion-label>
-            <ion-label slot="end">
-              <p>{{ (item.price * item.quantity).toFixed(2) }} DT</p>
-            </ion-label>
-          </ion-item>
-        </ion-list>
+            <div class="order-footer">
+              <div class="total-section">
+                <span class="total-label">Total</span>
+                <span class="total-price">{{ order.totalPrice.toFixed(2) }} DT</span>
+              </div>
+            </div>
 
-        <!-- Prix total -->
-        <div class="total-line">
-          <strong>Total:</strong>
-          <strong class="total-price">{{ order.totalPrice.toFixed(2) }} DT</strong>
-        </div>
-
-        <!-- Changer le statut -->
-        <ion-item class="status-select">
-          <ion-label>Changer le statut</ion-label>
-          <ion-select 
-            [value]="order.status"
-            (ionChange)="changeOrderStatus(order, $event)">
-            <ion-select-option value="pending">En attente</ion-select-option>
-            <ion-select-option value="preparing">En préparation</ion-select-option>
-            <ion-select-option value="ready">Prête</ion-select-option>
-            <ion-select-option value="delivered">Livrée</ion-select-option>
-            <ion-select-option value="cancelled">Annulée</ion-select-option>
-          </ion-select>
-        </ion-item>
-      </ion-card-content>
-    </ion-card>
-  </div>
-
-  <!-- Message si aucune commande -->
-  <div *ngIf="filteredOrders.length === 0" class="empty-state">
-    <p>Aucune commande trouvée</p>
-  </div>
+            <div class="status-control">
+              <label class="status-label">Changer le statut</label>
+              <ion-select 
+                [value]="order.status"
+                (ionChange)="changeOrderStatus(order, $event)"
+                class="status-select">
+                <ion-select-option value="pending">En attente</ion-select-option>
+                <ion-select-option value="preparing">En préparation</ion-select-option>
+                <ion-select-option value="ready">Prête</ion-select-option>
+                <ion-select-option value="delivered">Livrée</ion-select-option>
+                <ion-select-option value="cancelled">Annulée</ion-select-option>
+              </ion-select>
+            </div>
+          </div>
+        </ion-card>
+      }
+    </div>
+  }
 </ion-content>

@@ -1,46 +1,299 @@
-// src/app/pages/student/orders/orders.page.scss
-
-// Badge de statut
-.status-badge {
-  margin-left: 10px;
-  font-size: 12px;
+.header-actions {
+  margin-bottom: 20px;
 }
 
-// Date de commande
+.orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 20px;
+}
+
+.order-card {
+  margin: 0;
+  border-radius: 16px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  background: var(--ion-color-light);
+  border: 1px solid var(--ion-color-light-shade);
+
+  &:active {
+    transform: scale(0.98);
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.1);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      border-color: var(--ion-color-primary-tint);
+    }
+  }
+}
+
+.card-content {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--ion-color-light-shade);
+}
+
+.order-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.order-id {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ion-color-dark);
+  margin: 0;
+  padding: 0;
+  line-height: 1.3;
+}
+
 .order-date {
-  margin-bottom: 15px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
   color: var(--ion-color-medium);
+  margin: 0;
+  padding: 0;
+
+  ion-icon {
+    font-size: 16px;
+    margin: 0;
+  }
+
+  span {
+    margin: 0;
+    padding: 0;
+  }
 }
 
-// Ligne du total
-.total-line {
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin: 0;
+  
+  ion-icon {
+    font-size: 14px;
+    margin: 0;
+  }
+
+  span {
+    margin: 0;
+    padding: 0;
+  }
+
+  &.status-pending {
+    background: rgba(var(--ion-color-warning-rgb), 0.15);
+    color: var(--ion-color-warning-shade);
+  }
+
+  &.status-preparing {
+    background: rgba(var(--ion-color-primary-rgb), 0.15);
+    color: var(--ion-color-primary-shade);
+  }
+
+  &.status-ready {
+    background: rgba(var(--ion-color-success-rgb), 0.15);
+    color: var(--ion-color-success-shade);
+  }
+
+  &.status-delivered {
+    background: rgba(var(--ion-color-medium-rgb), 0.15);
+    color: var(--ion-color-medium-shade);
+  }
+
+  &.status-cancelled {
+    background: rgba(var(--ion-color-danger-rgb), 0.15);
+    color: var(--ion-color-danger-shade);
+  }
+}
+
+.order-items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 0;
+}
+
+.order-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 15px;
-  padding-top: 15px;
-  border-top: 1px solid var(--ion-color-light);
-  font-size: 18px;
-  
-  .total-price {
-    color: var(--ion-color-primary);
-  }
+  gap: 12px;
+  padding: 0;
+  margin: 0;
 }
 
-// État vide
-.empty-state {
+.item-info {
+  flex: 1;
+  min-width: 0;
   display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+
+.item-name {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ion-color-dark);
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item-quantity {
+  font-size: 14px;
+  color: var(--ion-color-medium);
+  font-weight: 600;
+  margin: 0;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.item-price {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ion-color-dark);
+  margin: 0;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.order-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 16px;
+  margin-top: 0;
+  border-top: 1px solid var(--ion-color-light-shade);
+}
+
+.total-label {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ion-color-dark);
+  margin: 0;
+  padding: 0;
+}
+
+.total-price {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ion-color-primary);
+  margin: 0;
+  padding: 0;
+}
+
+.loading-state {
+  display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
-  height: 300px;
-  
+  height: 60vh;
+  text-align: center;
+  padding: 40px 20px;
+
+  .loading-icon {
+    font-size: 48px;
+    color: var(--ion-color-primary);
+    margin: 0 0 16px 0;
+    padding: 0;
+    animation: spin 1s linear infinite;
+  }
+
   p {
     font-size: 16px;
     color: var(--ion-color-medium);
+    margin: 0;
+    padding: 0;
   }
 }
 
-// Cartes de commande
-ion-card {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 60vh;
+  text-align: center;
+  padding: 40px 20px;
+
+  .empty-icon {
+    font-size: 80px;
+    color: var(--ion-color-medium);
+    margin: 0 0 20px 0;
+    padding: 0;
+  }
+
+  h2 {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--ion-color-dark);
+    margin: 0 0 8px 0;
+    padding: 0;
+  }
+
+  p {
+    font-size: 16px;
+    color: var(--ion-color-medium);
+    margin: 0;
+    padding: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  .orders-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+}
+
+@media (min-width: 992px) {
+  .orders-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
