@@ -1,0 +1,96 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/staff/dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Gestion des Commandes</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="header-actions">
+    <div class="filter-control">
+      <label class="filter-label">Filtrer par statut</label>
+      <ion-select [(ngModel)]="filterStatus" class="status-filter">
+        <ion-select-option value="all">Toutes</ion-select-option>
+        <ion-select-option value="pending">En attente</ion-select-option>
+        <ion-select-option value="preparing">En préparation</ion-select-option>
+        <ion-select-option value="ready">Prêtes</ion-select-option>
+        <ion-select-option value="delivered">Livrées</ion-select-option>
+        <ion-select-option value="cancelled">Annulées</ion-select-option>
+      </ion-select>
+    </div>
+    <ion-button expand="block" (click)="refreshOrders()" fill="outline" size="small">
+      <ion-icon slot="start" name="refresh"></ion-icon>
+      Rafraîchir
+    </ion-button>
+  </div>
+
+  @if (filteredOrders.length === 0) {
+    <div class="empty-state">
+      <ion-icon name="receipt-outline" class="empty-icon"></ion-icon>
+      <h2>Aucune commande</h2>
+      <p>Aucune commande trouvée avec ce filtre</p>
+    </div>
+  } @else {
+    <div class="orders-list">
+      @for (order of filteredOrders; track order.id) {
+        <ion-card class="order-card">
+          <div class="card-content">
+            <div class="order-header">
+              <div class="order-info">
+                <h3 class="order-id">Commande #{{ order.id?.substring(0, 8) }}</h3>
+                <div class="order-meta">
+                  <div class="order-date">
+                    <ion-icon name="time-outline"></ion-icon>
+                    <span>{{ order.createdAt | date:'short' }}</span>
+                  </div>
+                  <div class="order-client">
+                    <ion-icon name="person-outline"></ion-icon>
+                    <span>{{ order.userEmail }}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="status-badge" [class]="'status-' + order.status">
+                <ion-icon [name]="getStatusIcon(order.status)"></ion-icon>
+                <span>{{ getStatusText(order.status) }}</span>
+              </div>
+            </div>
+
+            <div class="order-items">
+              @for (item of order.items; track item.menuItemId) {
+                <div class="order-item">
+                  <div class="item-info">
+                    <span class="item-name">{{ item.name }}</span>
+                    <span class="item-quantity">x{{ item.quantity }}</span>
+                  </div>
+                  <span class="item-price">{{ (item.price * item.quantity).toFixed(2) }} DT</span>
+                </div>
+              }
+            </div>
+
+            <div class="order-footer">
+              <div class="total-section">
+                <span class="total-label">Total</span>
+                <span class="total-price">{{ order.totalPrice.toFixed(2) }} DT</span>
+              </div>
+            </div>
+
+            <div class="status-control">
+              <label class="status-label">Changer le statut</label>
+              <ion-select 
+                [value]="order.status"
+                (ionChange)="changeOrderStatus(order, $event)"
+                class="status-select">
+                <ion-select-option value="pending">En attente</ion-select-option>
+                <ion-select-option value="preparing">En préparation</ion-select-option>
+                <ion-select-option value="ready">Prête</ion-select-option>
+                <ion-select-option value="delivered">Livrée</ion-select-option>
+                <ion-select-option value="cancelled">Annulée</ion-select-option>
+              </ion-select>
+            </div>
+          </div>
+        </ion-card>
+      }
+    </div>
+  }
+</ion-content>

@@ -1,0 +1,183 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/staff/dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Gérer le Menu</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="header-actions">
+    <ion-button expand="block" (click)="refreshMenu()" fill="outline" size="small">
+      <ion-icon slot="start" name="refresh"></ion-icon>
+      Rafraîchir
+    </ion-button>
+  </div>
+
+  <ion-card class="form-card">
+    <div class="form-header">
+      <h2 class="form-title">
+        <ion-icon [name]="isEditing ? 'create' : 'add'"></ion-icon>
+        {{ isEditing ? 'Modifier un Item' : 'Ajouter un Item' }}
+      </h2>
+    </div>
+    <div class="form-content">
+      <div class="input-group">
+        <label class="input-label">Nom du plat</label>
+        <div class="input-wrapper">
+          <ion-icon name="restaurant-outline" class="input-icon"></ion-icon>
+          <ion-input 
+            [(ngModel)]="form.name"
+            placeholder="Ex: Pizza Margherita"
+            class="custom-input">
+          </ion-input>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label class="input-label">Description</label>
+        <div class="input-wrapper textarea-wrapper">
+          <ion-icon name="document-text-outline" class="input-icon"></ion-icon>
+          <ion-textarea 
+            [(ngModel)]="form.description"
+            rows="3"
+            placeholder="Décrivez le plat..."
+            class="custom-textarea">
+          </ion-textarea>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="input-group">
+          <label class="input-label">Prix (DT)</label>
+          <div class="input-wrapper">
+            <ion-icon name="cash-outline" class="input-icon"></ion-icon>
+            <ion-input 
+              type="number"
+              [(ngModel)]="form.price"
+              placeholder="0.00"
+              class="custom-input">
+            </ion-input>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">Catégorie</label>
+          <ion-select [(ngModel)]="form.category" class="custom-select">
+            <ion-select-option value="Entrée">Entrée</ion-select-option>
+            <ion-select-option value="Plat Principal">Plat Principal</ion-select-option>
+            <ion-select-option value="Dessert">Dessert</ion-select-option>
+            <ion-select-option value="Boisson">Boisson</ion-select-option>
+            <ion-select-option value="Snack">Snack</ion-select-option>
+          </ion-select>
+        </div>
+      </div>
+
+      <div class="toggle-group">
+        <label class="toggle-label">
+          <ion-icon name="checkmark-circle-outline"></ion-icon>
+          Disponible
+        </label>
+        <ion-toggle [(ngModel)]="form.available" class="custom-toggle"></ion-toggle>
+      </div>
+
+      <div class="form-buttons">
+        <ion-button 
+          expand="block" 
+          (click)="submit()"
+          class="submit-button"
+          [color]="isEditing ? 'primary' : 'success'"
+          [disabled]="isSaving">
+          <ion-icon slot="start" [name]="isEditing ? 'create' : 'add'"></ion-icon>
+          @if (isSaving) {
+            Enregistrement...
+          } @else {
+            {{ isEditing ? 'Mettre à jour' : 'Ajouter au menu' }}
+          }
+        </ion-button>
+        @if (isEditing) {
+          <ion-button 
+            expand="block" 
+            fill="outline"
+            (click)="resetForm()"
+            class="cancel-button">
+            <ion-icon slot="start" name="close"></ion-icon>
+            Annuler
+          </ion-button>
+        }
+      </div>
+    </div>
+  </ion-card>
+
+  <div class="menu-section">
+    <h3 class="section-title">
+      <div class="icon-with-badge">
+        <ion-icon name="restaurant"></ion-icon>
+        <span class="icon-badge">{{ menuItems.length }}</span>
+      </div>
+      Items du Menu
+    </h3>
+    
+    @if (menuItems.length === 0) {
+      <div class="empty-state">
+        <ion-icon name="restaurant-outline" class="empty-icon"></ion-icon>
+        <h2>Aucun item</h2>
+        <p>Aucun item dans le menu pour le moment</p>
+      </div>
+    } @else {
+      <div class="menu-items-list">
+        @for (item of menuItems; track item.id) {
+          <ion-card class="menu-item-card" [class.unavailable]="!item.available">
+            <div class="card-content">
+              <div class="item-header">
+                <div class="item-info">
+                  <h3 class="item-name">{{ item.name }}</h3>
+                  <div class="item-meta">
+                    <span class="item-category">
+                      <ion-icon name="pricetag-outline"></ion-icon>
+                      {{ item.category }}
+                    </span>
+                    <span class="item-price">{{ item.price }} DT</span>
+                  </div>
+                </div>
+                <div class="availability-badge" [class.available]="item.available" [class.unavailable]="!item.available">
+                  <ion-icon [name]="item.available ? 'checkmark-circle' : 'close-circle'"></ion-icon>
+                </div>
+              </div>
+              
+              <p class="item-description">{{ item.description }}</p>
+              
+              <div class="item-actions">
+                <div class="toggle-action">
+                  <label class="toggle-label-small">Disponible</label>
+                  <ion-toggle 
+                    [checked]="item.available"
+                    (ionChange)="toggleAvailability(item)"
+                    class="item-toggle">
+                  </ion-toggle>
+                </div>
+                <div class="action-buttons">
+                  <ion-button 
+                    size="small" 
+                    fill="clear"
+                    (click)="editItem(item)"
+                    class="edit-button">
+                    <ion-icon slot="icon-only" name="create"></ion-icon>
+                  </ion-button>
+                  <ion-button 
+                    size="small" 
+                    fill="clear"
+                    color="danger"
+                    (click)="deleteItem(item.id!)"
+                    class="delete-button">
+                    <ion-icon slot="icon-only" name="trash"></ion-icon>
+                  </ion-button>
+                </div>
+              </div>
+            </div>
+          </ion-card>
+        }
+      </div>
+    }
+  </div>
+</ion-content>

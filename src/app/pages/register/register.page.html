@@ -1,0 +1,140 @@
+<ion-content [fullscreen]="true" class="auth-content">
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="logo-container">
+          <ion-icon name="restaurant" class="logo-icon"></ion-icon>
+        </div>
+        <h1 class="app-title">Campus Eats</h1>
+        <p class="auth-subtitle">Créez votre compte gratuitement</p>
+      </div>
+
+      <form class="auth-form">
+        <div class="input-group">
+          <label class="input-label">Nom complet</label>
+          <div class="input-wrapper">
+            <ion-icon name="person" class="input-icon"></ion-icon>
+            <ion-input 
+              type="text" 
+              [(ngModel)]="form.name"
+              name="name"
+              placeholder="Jean Dupont"
+              class="custom-input"
+              [clearInput]="true">
+            </ion-input>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">Adresse email</label>
+          <div class="input-wrapper">
+            <ion-icon name="mail" class="input-icon"></ion-icon>
+            <ion-input 
+              type="email" 
+              [(ngModel)]="form.email"
+              name="email"
+              placeholder="exemple@email.com"
+              class="custom-input"
+              [clearInput]="true">
+            </ion-input>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">Type de compte</label>
+          <div class="role-selector">
+            <div 
+              class="role-option"
+              [class.selected]="form.role === 'student'"
+              (click)="form.role = 'student'">
+              <ion-icon name="school" class="role-icon"></ion-icon>
+              <div class="role-content">
+                <span class="role-title">Étudiant</span>
+                <span class="role-desc">Commander des repas</span>
+              </div>
+              <ion-icon 
+                name="checkmark-circle" 
+                class="check-icon"
+                [class.visible]="form.role === 'student'">
+              </ion-icon>
+            </div>
+            <div 
+              class="role-option"
+              [class.selected]="form.role === 'staff'"
+              (click)="form.role = 'staff'">
+              <ion-icon name="restaurant" class="role-icon"></ion-icon>
+              <div class="role-content">
+                <span class="role-title">Personnel</span>
+                <span class="role-desc">Gérer la cafétéria</span>
+              </div>
+              <ion-icon 
+                name="checkmark-circle" 
+                class="check-icon"
+                [class.visible]="form.role === 'staff'">
+              </ion-icon>
+            </div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">Mot de passe</label>
+          <div class="input-wrapper">
+            <ion-icon name="lock-closed" class="input-icon"></ion-icon>
+            <ion-input 
+              type="password" 
+              [(ngModel)]="form.password"
+              name="password"
+              placeholder="Min. 6 caractères"
+              class="custom-input"
+              [clearInput]="true">
+            </ion-input>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">Confirmer le mot de passe</label>
+          <div class="input-wrapper">
+            <ion-icon name="lock-closed" class="input-icon"></ion-icon>
+            <ion-input 
+              type="password" 
+              [(ngModel)]="form.confirmPassword"
+              name="confirmPassword"
+              placeholder="Même mot de passe"
+              class="custom-input"
+              [clearInput]="true">
+            </ion-input>
+          </div>
+        </div>
+
+        <ion-button 
+          expand="block" 
+          (click)="register()"
+          class="auth-button"
+          size="large"
+          shape="round">
+          <ion-icon slot="start" name="person-add"></ion-icon>
+          Créer mon compte
+        </ion-button>
+
+        <div class="divider">
+          <span class="divider-text">ou</span>
+        </div>
+
+        <ion-button 
+          expand="block" 
+          fill="outline"
+          (click)="goToLogin()"
+          class="secondary-button"
+          size="large"
+          shape="round">
+          <ion-icon slot="start" name="log-in"></ion-icon>
+          J'ai déjà un compte
+        </ion-button>
+      </form>
+    </div>
+
+    <div class="auth-footer">
+      <p>© 2026 Campus Eats - GLSI A</p>
+    </div>
+  </div>
+</ion-content>

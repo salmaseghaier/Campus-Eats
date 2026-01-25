@@ -1,0 +1,67 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>
+      <ion-icon name="speedometer-outline"></ion-icon>
+      Tableau de Bord - Staff
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="logout()">
+        <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+
+  <!-- Welcome -->
+  <div class="welcome-section">
+    <h2 class="welcome-title">Bonjour 👋</h2>
+    <p class="welcome-subtitle">Voici un aperçu de votre activité aujourd’hui</p>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+
+    <ion-card class="stat-card total">
+      <ion-icon name="receipt-outline"></ion-icon>
+      <p>Total Commandes</p>
+      <h2>{{ totalOrders }}</h2>
+    </ion-card>
+
+    <ion-card class="stat-card pending">
+      <ion-icon name="time-outline"></ion-icon>
+      <p>En attente</p>
+      <h2>{{ pendingOrders }}</h2>
+    </ion-card>
+
+    <ion-card class="stat-card menu">
+      <ion-icon name="restaurant-outline"></ion-icon>
+      <p>Items Menu</p>
+      <h2>{{ menuItemsCount }}</h2>
+    </ion-card>
+
+    <ion-card class="stat-card revenue">
+      <ion-icon name="cash-outline"></ion-icon>
+      <p>Revenu Aujourd’hui</p>
+      <h2>{{ todayRevenue.toFixed(2) }} DT</h2>
+    </ion-card>
+
+  </div>
+
+  <!-- Actions -->
+  <div class="action-section">
+    <h3>Actions rapides</h3>
+
+    <ion-button expand="block" size="large" class="menu-btn" (click)="goToManageMenu()">
+      <ion-icon slot="start" name="restaurant-outline"></ion-icon>
+      Gérer le menu
+    </ion-button>
+
+    <ion-button expand="block" size="large" class="orders-btn" (click)="goToOrdersManagement()">
+      <ion-icon slot="start" name="receipt-outline"></ion-icon>
+      Gérer les commandes
+    </ion-button>
+  </div>
+
+</ion-content>

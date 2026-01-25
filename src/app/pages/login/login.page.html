@@ -1,0 +1,74 @@
+<ion-content [fullscreen]="true" class="auth-content">
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="logo-container">
+          <ion-icon name="restaurant" class="logo-icon"></ion-icon>
+        </div>
+        <h1 class="app-title">Campus Eats</h1>
+        <p class="auth-subtitle">Connectez-vous à votre compte</p>
+      </div>
+
+      <form class="auth-form">
+        <div class="input-group">
+          <label class="input-label">Adresse email</label>
+          <div class="input-wrapper">
+            <ion-icon name="mail" class="input-icon"></ion-icon>
+            <ion-input 
+              type="email" 
+              [(ngModel)]="form.email"
+              name="email"
+              placeholder="exemple@email.com"
+              class="custom-input"
+              [clearInput]="true">
+            </ion-input>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">Mot de passe</label>
+          <div class="input-wrapper">
+            <ion-icon name="lock-closed" class="input-icon"></ion-icon>
+            <ion-input 
+              type="password" 
+              [(ngModel)]="form.password"
+              name="password"
+              placeholder="Entrez votre mot de passe"
+              class="custom-input"
+              [clearInput]="true">
+            </ion-input>
+          </div>
+        </div>
+
+        <ion-button 
+          expand="block" 
+          (click)="login()"
+          class="auth-button"
+          size="large"
+          shape="round">
+          <ion-icon slot="start" name="log-in"></ion-icon>
+          Se connecter
+        </ion-button>
+
+        <div class="divider">
+          <span class="divider-text">ou</span>
+        </div>
+
+        <ion-button 
+          expand="block" 
+          fill="outline"
+          (click)="goToRegister()"
+          class="secondary-button"
+          size="large"
+          shape="round">
+          <ion-icon slot="start" name="person-add"></ion-icon>
+          Créer un compte
+        </ion-button>
+      </form>
+    </div>
+
+    <div class="auth-footer">
+      <p>© 2026 Campus Eats - GLSI A</p>
+    </div>
+  </div>
+</ion-content>

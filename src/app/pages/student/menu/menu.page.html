@@ -1,0 +1,85 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>Menu Campus Eats</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="goToOrders()" fill="clear">
+        <ion-icon slot="start" name="receipt"></ion-icon>
+        <span class="button-text">Commandes</span>
+      </ion-button>
+      <ion-button (click)="logout()" fill="clear">
+        <ion-icon slot="icon-only" name="log-out"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="header-actions">
+    <ion-button expand="block" (click)="refreshMenu()" fill="outline" size="small">
+      <ion-icon slot="start" name="refresh"></ion-icon>
+      Rafraîchir
+    </ion-button>
+  </div>
+
+  @if (menuItems.length === 0) {
+    <div class="empty-state">
+      <ion-icon name="restaurant-outline" class="empty-icon"></ion-icon>
+      <h2>Aucun plat disponible</h2>
+      <p>Il n'y a pas de plats disponibles pour le moment</p>
+    </div>
+  } @else {
+    <div class="menu-list">
+      @for (item of menuItems; track item.id) {
+        <ion-card class="menu-card" [class.unavailable]="!item.available">
+          <div class="card-content">
+            <div class="card-header">
+              <div class="title-group">
+                <h3 class="item-title">{{ item.name }}</h3>
+                <div class="category-badge">
+                  <ion-icon name="pricetag-outline"></ion-icon>
+                  <span>{{ item.category }}</span>
+                </div>
+              </div>
+              <div class="availability-indicator" [class.available]="item.available" [class.unavailable]="!item.available">
+                <ion-icon [name]="item.available ? 'checkmark-circle' : 'close-circle'"></ion-icon>
+              </div>
+            </div>
+            
+            <p class="item-description">{{ item.description }}</p>
+            
+            <div class="card-actions">
+              <div class="price-info">
+                <span class="price-amount">{{ item.price }} DT</span>
+              </div>
+              
+              <ion-button 
+                (click)="addToCart(item); $event.stopPropagation()"
+                [disabled]="!item.available"
+                class="add-button"
+                [color]="item.available ? 'primary' : 'medium'"
+                fill="solid"
+                shape="round"
+                size="default">
+                <ion-icon slot="start" name="cart"></ion-icon>
+                @if (item.available) {
+                  Ajouter
+                } @else {
+                  Indisponible
+                }
+              </ion-button>
+            </div>
+          </div>
+        </ion-card>
+      }
+    </div>
+  }
+
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed" class="cart-fab-container">
+    <ion-fab-button (click)="goToCart()" color="primary" class="cart-fab">
+      <ion-icon name="cart"></ion-icon>
+    </ion-fab-button>
+    @if (cartItemCount > 0) {
+      <span class="cart-badge">{{ cartItemCount }}</span>
+    }
+  </ion-fab>
+</ion-content>

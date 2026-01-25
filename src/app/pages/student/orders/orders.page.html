@@ -1,0 +1,72 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/student/menu"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Mes Commandes</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="header-actions">
+    <ion-button expand="block" (click)="refreshOrders()" fill="outline" size="small" [disabled]="isLoading">
+      <ion-icon slot="start" name="refresh"></ion-icon>
+      @if (isLoading) {
+        Chargement...
+      } @else {
+        Rafraîchir
+      }
+    </ion-button>
+  </div>
+
+  @if (isLoading && orders.length === 0) {
+    <div class="loading-state">
+      <ion-icon name="refresh" class="loading-icon"></ion-icon>
+      <p>Chargement des commandes...</p>
+    </div>
+  } @else if (orders.length === 0) {
+    <div class="empty-state">
+      <ion-icon name="receipt-outline" class="empty-icon"></ion-icon>
+      <h2>Aucune commande</h2>
+      <p>Vous n'avez pas encore passé de commande</p>
+    </div>
+  } @else {
+    <div class="orders-list">
+      @for (order of orders; track order.id) {
+        <ion-card class="order-card">
+          <div class="card-content">
+            <div class="order-header">
+              <div class="order-info">
+                <h3 class="order-id">Commande #{{ order.id?.substring(0, 8) }}</h3>
+                <div class="order-date">
+                  <ion-icon name="time-outline"></ion-icon>
+                  <span>{{ order.createdAt | date:'short' }}</span>
+                </div>
+              </div>
+              <div class="status-badge" [class]="'status-' + order.status">
+                <ion-icon [name]="getStatusIcon(order.status)"></ion-icon>
+                <span>{{ getStatusText(order.status) }}</span>
+              </div>
+            </div>
+
+            <div class="order-items">
+              @for (item of order.items; track item.menuItemId) {
+                <div class="order-item">
+                  <div class="item-info">
+                    <span class="item-name">{{ item.name }}</span>
+                    <span class="item-quantity">x{{ item.quantity }}</span>
+                  </div>
+                  <span class="item-price">{{ (item.price * item.quantity).toFixed(2) }} DT</span>
+                </div>
+              }
+            </div>
+
+            <div class="order-footer">
+              <span class="total-label">Total</span>
+              <span class="total-price">{{ order.totalPrice.toFixed(2) }} DT</span>
+            </div>
+          </div>
+        </ion-card>
+      }
+    </div>
+  }
+</ion-content>
